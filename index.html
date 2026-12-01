@@ -1339,6 +1339,7 @@
       <div class="fl"><label>ชดเชยความสูงชิ้นงาน</label><input type="checkbox" class="tog" id="fComp"></div>
       <div class="fl"><label>ความสูงกล้องถึงบอร์ด (mm)</label><input type="number" id="fZ" step="1" inputmode="decimal"></div>
       <div class="fl"><label>รอยเว้า / ขอบแหว่ง ลึกได้ไม่เกิน (mm)</label><input type="number" id="fDent" step="0.1" inputmode="decimal"></div>
+      <div class="fl"><label>มุมชิ้นงานโค้งได้ (รัศมี mm · งานปั๊ม)</label><input type="number" id="fCornerR" step="0.5" inputmode="decimal"></div>
       <div class="fl"><label>จำนวนหน้าที่ตรวจ</label><select id="fShots" class="sel"><option value="6">6 หน้า (ครบทุกหน้า)</option><option value="4">4 หน้า (ขอบครบ)</option><option value="2">2 ภาพ (วัดขนาด)</option></select></div>
       <div class="fl"><label>ตรวจผิวหน้า (จุด / หลุม / รอยบิ่น)</label><input type="checkbox" class="tog" id="fSurfOn"></div>
       <div class="fl"><label>ตำหนิผิวใหญ่ได้ไม่เกิน (mm)</label><input type="number" id="fSurf" step="0.1" inputmode="decimal"></div>
@@ -1469,14 +1470,14 @@
   let models = store.get('models', DEFAULT_MODELS);
   models.forEach((m) => { if (!m.ends) m.ends = m.L.n / Math.min(m.W.n, m.T.n) > 5 ? 'manual' : 'cam'; m.name = m.name.replace(/^รุ่น(?=\s*\d)/, 'พาร์ท'); });
   let selId = store.get('sel', models[0].id);
-  const cfg = Object.assign({ Z: 800, comp: true, lchk: 1.5, snd: true, sheet: true, station: 'iPad-1', dent: 0.8, shots: 6, surfOn: true, surf: 1.0, zoom: true, live: true, camId: '', camLabel: '', res: 'auto', focusLock: true, ppm: 'auto' }, store.get('cfg', {}));
+  const cfg = Object.assign({ Z: 800, comp: true, lchk: 1.5, snd: true, sheet: true, station: 'iPad-1', dent: 0.8, cornerR: 5, shots: 6, surfOn: true, surf: 1.0, zoom: true, live: true, camId: '', camLabel: '', res: 'auto', focusLock: true, ppm: 'auto' }, store.get('cfg', {}));
   // กล้อง: camId ว่าง = กล้องในตัว (iPad: กล้องหลัง) ทำงานแบบเดิม · เลือกกล้อง USB = ขอความละเอียดสูงสุด + วัดละเอียดขึ้น
   // ----- ตั้งค่าระบบ (Supervisor ตั้ง ใช้ร่วมทุกเครื่อง) -----
   const SYS_DEF = { masterOn: true, masterName: 'Gauge block 50 mm', mL: 50, mW: 35, mT: 9, mTol: 0.2,
     shifts: [{ name: 'กะเช้า', start: '08:00' }, { name: 'กะดึก', start: '20:00' }],
     lotOn: true, lotRequired: true };
   let SYS = Object.assign({}, SYS_DEF, store.get('sys', {}));
-  try { ['alertOpen', 'alertLog', 'alertAck'].forEach((k) => localStorage.removeItem('qc5.' + k)); store.set('auxQ', store.get('auxQ', []).filter((x) => x.action === 'masterLog')); } catch (e) {}   // ยกเลิกระบบแจ้งเตือนแล้ว
+  try { ['alertOpen', 'alertLog', 'alertAck'].forEach((k) => localStorage.removeItem('qc5.' + k)); store.set('auxQ', store.get('auxQ', []).filter((x) => x.action === 'masterLog' || x.action === 'surfSample')); } catch (e) {}   // ยกเลิกระบบแจ้งเตือนแล้ว
   const sysLocal = () => !!window.QC_DEMO_LOGIN || !hasBackend();
   function loadSys() {
     if (sysLocal() || !sessOk()) return Promise.resolve(SYS);
@@ -1574,7 +1575,7 @@
     $('fRes').value = cfg.res; $('fPpm').value = String(cfg.ppm); $('fFocus').checked = !!cfg.focusLock;
     $('camInfo').textContent = LIVE.info ? 'กำลังใช้: ' + LIVE.info : 'ยังไม่ได้เปิดกล้อง · เปิดหน้าตรวจงานเพื่อดูว่ากล้องส่งภาพความละเอียดเท่าไหร่';
     listCameras(false);
-    $('fComp').checked = cfg.comp; $('fZ').value = Math.round(cfg.Z); $('fLchk').value = cfg.lchk; $('fDent').value = cfg.dent; $('fShots').value = String(cfg.shots); $('fSurfOn').checked = cfg.surfOn; $('fSurf').value = cfg.surf; $('fSnd').checked = cfg.snd;
+    $('fComp').checked = cfg.comp; $('fZ').value = Math.round(cfg.Z); $('fLchk').value = cfg.lchk; $('fDent').value = cfg.dent; $('fCornerR').value = cfg.cornerR; $('fShots').value = String(cfg.shots); $('fSurfOn').checked = cfg.surfOn; $('fSurf').value = cfg.surf; $('fSnd').checked = cfg.snd;
   }
   function readSet() {
     const num = (id, d, z) => { const v = parseFloat($(id).value); return v > 0 || (z && v === 0) ? v : d; };
@@ -1587,7 +1588,7 @@
       PX_PER_MM = ppmFor(); LIVE.focus = '';   // เปลี่ยนกล้อง → ต้องเช็คมาสเตอร์ใหม่ (masterKey เปลี่ยนเอง)
       if (changed && (LIVE.stream || LIVE.sim)) { stopLive(); LIVE.failed = false; if (cfg.live) setTimeout(() => startLive(), 300); }
     }
-    cfg.comp = $('fComp').checked; cfg.Z = num('fZ', cfg.Z); cfg.lchk = num('fLchk', cfg.lchk); cfg.dent = num('fDent', cfg.dent); cfg.shots = +$('fShots').value; cfg.shotsSet = true; cfg.surfOn = $('fSurfOn').checked; cfg.surf = num('fSurf', cfg.surf); cfg.snd = $('fSnd').checked;
+    cfg.comp = $('fComp').checked; cfg.Z = num('fZ', cfg.Z); cfg.lchk = num('fLchk', cfg.lchk); cfg.dent = num('fDent', cfg.dent); cfg.cornerR = Math.max(0, Math.min(20, num('fCornerR', cfg.cornerR))); cfg.shots = +$('fShots').value; cfg.shotsSet = true; cfg.surfOn = $('fSurfOn').checked; cfg.surf = num('fSurf', cfg.surf); cfg.snd = $('fSnd').checked;
     store.set('models', models); store.set('cfg', cfg); applyModel();
   }
   $('camFind').onclick = () => { $('camHint').textContent = 'กำลังค้นหา…'; listCameras(true); };
@@ -1924,24 +1925,34 @@
     if (p.surfA * fac(h) <= cfg.surf) return false;
     const bad = evalBad(r, n < S()).bad;
     if (bad.some((k) => k !== 'S')) return false;   // มีจุดอื่นไม่ผ่านด้วย → ไม่ผ่านตามปกติ
-    cur.surfAt = n;
+    cur.surfAt = n; cur.surfFac = fac(h);
     $('surfT').textContent = 'กล้องพบตำหนิบนผิว (ภาพที่ ' + n + ' · ' + (p.surfA * fac(h)).toFixed(1) + ' mm)';
     $('surfDlg').classList.add('on'); beep('retake');
     return true;
   }
+  // เก็บตัวอย่างจุดที่กล้องพบ + สิ่งที่พนักงานเลือก (ใช้ปรับเกณฑ์แยกรูเนื้อโฟม / รอยเปื้อน / ตำหนิจริง)
+  function sendSurfSample(n, label) {
+    try {
+      const p = cur['p' + n]; if (!p || !p.surfSamples || !p.surfSamples.length) return;
+      const m = M(), t = Date.now(), fz = cur.surfFac || 1;
+      auxSend('surfSample', { s: { t, label, shot: n, model: m.name, mid: m.id, shift: shiftOf(t).name, station: cfg.station, lim: cfg.surf, Z: Math.round(cfg.Z), ppm: PX_PER_MM,
+        spots: p.surfSamples.map((q) => Object.assign({}, q, { d: Math.round(q.d * fz * 100) / 100, over: q.d * fz > cfg.surf })) } });
+      store.set('surfSampN', store.get('surfSampN', 0) + 1);
+    } catch (e) {}
+  }
   $('surfOk').onclick = () => {   // พนักงานตรวจแล้ว ผิวดี → ไม่นับตำหนิของภาพนี้ แล้ววัดต่อ
-    const n = cur.surfAt; $('surfDlg').classList.remove('on');
+    const n = cur.surfAt; $('surfDlg').classList.remove('on'); sendSurfSample(n, 'ok');
     cur['p' + n].surfOk = true; (cur.surfOkAt = cur.surfOkAt || []).push(n);
     toast('พนักงานยืนยันผิวดี (ภาพที่ ' + n + ')'); advance(n);
   };
   $('surfRe').onclick = () => {   // เช็ดแล้ว ให้กล้องถ่ายภาพนี้ใหม่
-    const n = cur.surfAt; $('surfDlg').classList.remove('on');
+    const n = cur.surfAt; $('surfDlg').classList.remove('on'); sendSurfSample(n, 'wipe');
     cur['p' + n] = null; cur.step = n; cur.view = n;
     window.dispatchEvent(new Event('qc-wipe'));
     renderDims(); renderSteps(); setAlert('เช็ดรอยเปื้อนแล้ว ถ่ายภาพที่ ' + n + ' ใหม่', 'วางชิ้นงานด้านเดิมให้กล้องถ่ายอีกครั้ง'); showStage();
   };
   $('surfNg').onclick = () => {   // ตำหนิจริง → ไม่ผ่าน (หยุดวัด)
-    const n = cur.surfAt; $('surfDlg').classList.remove('on');
+    const n = cur.surfAt; $('surfDlg').classList.remove('on'); sendSurfSample(n, 'ng');
     finishAttempt(n, true);
   };
   // ถ่ายครบแล้ว → ถ้าพาร์ทนี้ให้พนักงานดูหน้าปลายเอง ถามก่อน แล้วค่อยตัดสินผลครั้งนี้
@@ -2422,16 +2433,25 @@
       const l1 = Math.hypot(...e1), l2 = Math.hypot(...e2), u1 = [e1[0] / l1, e1[1] / l1], u2 = [e2[0] / l2, e2[1] / l2];
       const hw = l1 / 2, hh = l2 / 2, cx = rr.center.x, cy = rr.center.y;
       const loc = (x, y) => [(x - cx) * u1[0] + (y - cy) * u1[1], (x - cx) * u2[0] + (y - cy) * u2[1]];
-      const cd = cnt.data32S, N = cd.length / 2, dep = new Float32Array(N);
-      for (let i = 0; i < N; i++) { const [u, v] = loc(cd[2 * i], cd[2 * i + 1]); dep[i] = Math.max(0, Math.min(hw - Math.abs(u), hh - Math.abs(v))); }
+      const cd = cnt.data32S, N = cd.length / 2, dep = new Float32Array(N), inC = new Uint8Array(N);
+      const CR = Math.max(0, Math.min(cfg.cornerR || 0, Math.min(hw, hh) / PX_PER_MM * 0.45)) * PX_PER_MM;   // รัศมีมุมโค้งที่ยอมรับ (px)
+      for (let i = 0; i < N; i++) {
+        const [u, v] = loc(cd[2 * i], cd[2 * i + 1]);
+        dep[i] = Math.max(0, Math.min(hw - Math.abs(u), hh - Math.abs(v)));
+        inC[i] = Math.abs(u) > hw - CR && Math.abs(v) > hh - CR ? 1 : 0;      // อยู่ในโซนมุม → ตรวจด้วยเกณฑ์มุมแทน
+      }
       // ตัดสัญญาณรบกวน 1–2 พิกเซล: รอยเว้าจริงต้องต่อเนื่องอย่างน้อย 5 จุด และหักค่าเยื้องปกติของขอบ (มัธยฐาน)
-      const base = Float32Array.from(dep).sort()[N >> 1];
+      const depE = dep.filter((_, i) => !inC[i]), base = depE.length ? Float32Array.from(depE).sort()[depE.length >> 1] : 0;
       let edgeMax = 0, worst = 0;
-      for (let i = 0; i < N; i++) { let mn = Infinity; for (let k = -2; k <= 2; k++) mn = Math.min(mn, dep[(i + k + N) % N]); if (mn - base > edgeMax) { edgeMax = mn - base; worst = i; } }
+      for (let i = 0; i < N; i++) {
+        let mn = Infinity, skip = false;
+        for (let k = -2; k <= 2; k++) { const j = (i + k + N) % N; if (inC[j]) { skip = true; break; } mn = Math.min(mn, dep[j]); }
+        if (!skip && mn - base > edgeMax) { edgeMax = mn - base; worst = i; }
+      }
       // มุมแหว่ง: ระยะจากมุมกรอบถึงขอบจริงที่ใกล้ที่สุด
       let cornerMax = 0, worstC = null;
       for (const q of pts) { let mn = Infinity; for (let i = 0; i < N; i += 1) mn = Math.min(mn, Math.hypot(cd[2 * i] - q.x, cd[2 * i + 1] - q.y)); if (mn > cornerMax) { cornerMax = mn; worstC = q; } }
-      const cornerPx = Math.max(0, cornerMax * Math.SQRT2 - CORNER_ALLOW_MM * PX_PER_MM);   // แปลงเป็นขนาดรอยแหว่งที่มุม
+      const cornerPx = Math.max(0, (cornerMax - CR * (Math.SQRT2 - 1)) * Math.SQRT2 - CORNER_ALLOW_MM * PX_PER_MM);   // หักส่วนโค้งที่ยอมรับ แล้วแปลงเป็นขนาดรอยแหว่งที่มุม
       const dentPx = Math.max(edgeMax, cornerPx);
       const wx = cornerPx > edgeMax ? worstC.x : cd[2 * worst], wy = cornerPx > edgeMax ? worstC.y : cd[2 * worst + 1];
       // ระบายสีชมพูบริเวณที่ขาดไปจากกรอบ
@@ -2462,6 +2482,7 @@
 
   // ===== ตรวจผิวหน้า: หาจุดมืดบนผิวขาวของหน้าที่หงายขึ้น (ความละเอียด 5 px/mm เฉพาะบริเวณชิ้นงาน) =====
   const SURF_PX = 5;
+  const SAMP_CV = document.createElement('canvas');   // ใช้ตัดภาพจุดตำหนิเป็นตัวอย่างสอนระบบ
   function surfaceCheck(src, H3, box) {
     const k = SURF_PX / PX_PER_MM, pad = 4 * PX_PER_MM;
     const bx0 = box.cx - box.w / 2 - pad, by0 = box.cy - box.h / 2 - pad;
@@ -2479,7 +2500,7 @@
       cv.findContours(bw, cs, hi, cv.RETR_EXTERNAL, cv.CHAIN_APPROX_SIMPLE);
       let best = -1, bestA = 0;
       for (let i = 0; i < cs.size(); i++) { const c = cs.get(i), a = cv.contourArea(c); c.delete(); if (a > bestA) { bestA = a; best = i; } }
-      if (best < 0) return { surfA: 0, surfN: 0, spots: [] };
+      if (best < 0) return { surfA: 0, surfN: 0, spots: [], samples: [] };
       cv.drawContours(mask, cs, best, new cv.Scalar(255), -1, cv.LINE_8, hi, 0);
       const ek = Math.round(SURF_INSET_MM * SURF_PX) * 2 + 1, ker = cv.Mat.ones(ek, ek, cv.CV_8U);
       cv.erode(mask, mask, ker); ker.delete();
@@ -2490,16 +2511,40 @@
       cv.threshold(diff, seed, th, 255, cv.THRESH_BINARY); cv.bitwise_and(seed, mask, seed);
       cv.threshold(diff, grow, th * 0.5, 255, cv.THRESH_BINARY); cv.bitwise_and(grow, mask, grow);
       const n = cv.connectedComponentsWithStats(grow, lab, st, cen, 8, cv.CV_32S);
-      const hit = new Uint8Array(n), L = lab.data32S, Sd = seed.data;
-      for (let i = 0; i < Sd.length; i++) if (Sd[i]) hit[L[i]] = 1;
+      const hit = new Uint8Array(n), L = lab.data32S, Sd = seed.data, Df = diff.data;
+      const pk = new Uint8Array(n), sm = new Float64Array(n), sc = new Uint32Array(n), pe = new Uint32Array(n), NP = Sd.length;
+      for (let i = 0; i < NP; i++) {
+        const l = L[i]; if (Sd[i]) hit[l] = 1;
+        if (!l) continue;
+        const v = Df[i]; sm[l] += v; if (v > pk[l]) pk[l] = v; if (Sd[i]) sc[l]++;
+        const x = i % Wp;   // นับพิกเซลขอบของจุด → ใช้คำนวณความกลม
+        if (x === 0 || x === Wp - 1 || i < Wp || i >= NP - Wp || L[i - 1] !== l || L[i + 1] !== l || L[i - Wp] !== l || L[i + Wp] !== l) pe[l]++;
+      }
       const spots = [];
       for (let l = 1; l < n; l++) {
         if (!hit[l]) continue;
         const area = st.intAt(l, cv.CC_STAT_AREA); if (area < 4) continue;
-        spots.push({ d: 2 * Math.sqrt(area / Math.PI) / SURF_PX, x: bx0 + cen.doubleAt(l, 0) / k, y: by0 + cen.doubleAt(l, 1) / k });
+        const bw_ = st.intAt(l, cv.CC_STAT_WIDTH), bh_ = st.intAt(l, cv.CC_STAT_HEIGHT);
+        spots.push({ d: 2 * Math.sqrt(area / Math.PI) / SURF_PX, x: bx0 + cen.doubleAt(l, 0) / k, y: by0 + cen.doubleAt(l, 1) / k,
+          px: cen.doubleAt(l, 0), py: cen.doubleAt(l, 1), pk: pk[l], mn: Math.round(sm[l] / area * 10) / 10, core: Math.round(100 * sc[l] / area),
+          circ: Math.round(Math.min(1, 4 * Math.PI * area / Math.max(1, pe[l] * pe[l])) * 100) / 100,
+          ar: Math.round(Math.max(bw_, bh_) / Math.max(1, Math.min(bw_, bh_)) * 100) / 100, fill: Math.round(100 * area / Math.max(1, bw_ * bh_)) });
       }
       spots.sort((a, b) => b.d - a.d);
-      return { surfA: spots.length ? spots[0].d : 0, surfN: spots.filter((s) => s.d >= 0.6).length, spots: spots.slice(0, 20) };
+      // ภาพจุดใหญ่สุด ≤ 5 จุด (16 × 16 mm) เก็บไว้เป็นตัวอย่าง เมื่อพนักงานตัดสินว่าเป็นตำหนิจริง / รูเนื้อโฟม
+      const samples = [], sLim = Math.max(0.6, (cfg.surf || 1) * 0.8);
+      for (const q of spots.slice(0, 5)) {
+        if (q.d < sLim) break;
+        try {
+          const half = Math.round(8 * SURF_PX), sx = Math.max(0, Math.round(q.px) - half), sy = Math.max(0, Math.round(q.py) - half);
+          const sw = Math.min(Wp - sx, 2 * half), sh = Math.min(Hp - sy, 2 * half);
+          if (sw < 8 || sh < 8) continue;
+          const roi = col.roi(new cv.Rect(sx, sy, sw, sh)); cv.imshow(SAMP_CV, roi); roi.delete();
+          const o = Object.assign({}, q); delete o.x; delete o.y; delete o.px; delete o.py;
+          samples.push(Object.assign(o, { img: SAMP_CV.toDataURL('image/jpeg', 0.9).split(',')[1] }));
+        } catch (e) {}
+      }
+      return { surfA: spots.length ? spots[0].d : 0, surfN: spots.filter((s) => s.d >= 0.6).length, spots: spots.slice(0, 20), samples };
     } finally { [M5, col, g, bl, bw, mask, cs, hi, bg, diff, mean, sd, seed, grow, lab, st, cen].forEach((o) => o.delete()); }
   }
 
@@ -2518,7 +2563,7 @@
         const rc = rectify(src, found), p = measurePart(rc.out);
         if (p.ok && cfg.surfOn) {
           const sf = surfaceCheck(src, rc.Harr, p.box);
-          p.surfA = sf.surfA; p.surfN = sf.surfN;
+          p.surfA = sf.surfA; p.surfN = sf.surfN; p.surfSamples = sf.samples;
           sf.spots.filter((q) => q.d >= 0.6).forEach((q) => cv.circle(rc.out, P(q.x, q.y), Math.max(10, q.d * PX_PER_MM * 1.5), new cv.Scalar(255, 140, 0, 255), 3, cv.LINE_AA, 0));
           tech += 'ผิวหน้า: ตำหนิใหญ่สุด ' + sf.surfA.toFixed(2) + ' mm · ' + sf.surfN + ' จุด\n';
         }
@@ -2984,14 +3029,25 @@
 
   // ----- ส่งผลเช็คมาสเตอร์ขึ้นเซิร์ฟเวอร์ · ค้างได้ถ้าเน็ตหลุด -----
   let auxBusy = false;
-  function auxSend(action, data) { if (sysLocal()) return; const q = store.get('auxQ', []); q.push({ action, data }); store.set('auxQ', q.slice(-200)); flushAux(); }
+  function auxSend(action, data) {
+    if (sysLocal()) return;
+    let q = store.get('auxQ', []); q.push({ action, data });
+    // ตัวอย่างผิวมีภาพ → เก็บค้างในเครื่องได้ไม่เกิน 30 รายการ (กันพื้นที่เต็มตอนเน็ตหลุด)
+    const ss = q.filter((x) => x.action === 'surfSample'); if (ss.length > 30) { const drop = new Set(ss.slice(0, ss.length - 30)); q = q.filter((x) => !drop.has(x)); }
+    try { store.set('auxQ', q.slice(-200)); } catch (e) {}
+    flushAux();
+  }
   function flushAux() {
     if (auxBusy || sysLocal() || !sessOk()) return;
     const q = store.get('auxQ', []); if (!q.length) return;
     auxBusy = true;
     api(q[0].action, Object.assign({ token: sess.token }, q[0].data))
       .then(() => { q.shift(); store.set('auxQ', q); auxBusy = false; flushAux(); })
-      .catch(() => { auxBusy = false; setTimeout(flushAux, 20000); });
+      .catch((e) => {
+        auxBusy = false;
+        if (/UNKNOWN_ACTION/.test(String(e && e.message || e))) { q.shift(); store.set('auxQ', q); flushAux(); return; }   // Code.gs ยังไม่อัปเดต → ข้ามรายการนี้
+        setTimeout(flushAux, 20000);
+      });
   }
 
   $('pkLogout').onclick = () => { doLogout(); }; const _oldPkLogout = () => { hidePicker(); pkChosen = false; outArm = 0; sess = null; store.set('sess', null); resetPiece(); showLogin(); };
