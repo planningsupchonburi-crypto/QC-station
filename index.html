@@ -1282,10 +1282,10 @@
           <div class="gauge"><div class="z" id="zT"></div><div class="c"></div><div class="n" id="nT"></div></div>
         </div>
         <div class="dim wait" id="dF">
-          <div class="dh"><div class="dic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h7l2 3 2-3h7v14H3z"/></svg></div>
-            <div class="dn">ความเต็มกรอบ<small id="sF"></small></div><span class="badge" id="bF">รอวัด</span></div>
+          <div class="dh"><div class="dic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="1"/><rect x="7" y="9" width="10" height="6" rx="2"/></svg></div>
+            <div class="dn">กรอบพิกัด<small id="sF"></small></div><span class="badge" id="bF">รอวัด</span></div>
           <div class="dv"><b id="vF">—</b><span>mm</span><em id="xF" class="hide"></em></div>
-          <div class="gauge"><div class="z" id="zF" style="left:50%;right:25%"></div><div class="c"></div><div class="n" id="nF"></div></div>
+          <div class="gauge"><div class="z" id="zF" style="left:2%;right:50%"></div><div class="c"></div><div class="n" id="nF"></div></div>
         </div>
         <div class="dim wait" id="dS">
           <div class="dh"><div class="dic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><circle cx="15" cy="14" r="1"/></svg></div>
@@ -1338,11 +1338,12 @@
       <p class="note" id="camInfo" style="margin:4px 0 10px"></p>
       <div class="fl"><label>ชดเชยความสูงชิ้นงาน</label><input type="checkbox" class="tog" id="fComp"></div>
       <div class="fl"><label>ความสูงกล้องถึงบอร์ด (mm)</label><input type="number" id="fZ" step="1" inputmode="decimal"></div>
-      <div class="fl"><label>รอยเว้า / ขอบแหว่ง ลึกได้ไม่เกิน (mm)</label><input type="number" id="fDent" step="0.1" inputmode="decimal"></div>
+      <div class="fl" style="display:none"><label>รอยเว้า / ขอบแหว่ง ลึกได้ไม่เกิน (mm)</label><input type="number" id="fDent" step="0.1" inputmode="decimal"></div>
       <div class="fl"><label>มุมชิ้นงานโค้งได้ (รัศมี mm · งานปั๊ม)</label><input type="number" id="fCornerR" step="0.5" inputmode="decimal"></div>
       <div class="fl"><label>จำนวนหน้าที่ตรวจ</label><select id="fShots" class="sel"><option value="6">6 หน้า (ครบทุกหน้า)</option><option value="4">4 หน้า (ขอบครบ)</option><option value="2">2 ภาพ (วัดขนาด)</option></select></div>
       <div class="fl"><label>ตรวจผิวหน้า (จุด / หลุม / รอยบิ่น)</label><input type="checkbox" class="tog" id="fSurfOn"></div>
       <div class="fl"><label>ตำหนิผิวใหญ่ได้ไม่เกิน (mm)</label><input type="number" id="fSurf" step="0.1" inputmode="decimal"></div>
+      <div class="fl"><label>ความเข้มขั้นต่ำที่นับเป็นตำหนิ (16 = ค่าเดิม · ยิ่งสูง รูตื้น/จาง ยิ่งไม่ถูกนับ)</label><input type="number" id="fSurfC" step="1" min="8" max="100" inputmode="numeric"></div>
       <div class="fl"><label>ความยาว 2 ภาพต่างกันได้ไม่เกิน (mm)</label><input type="number" id="fLchk" step="0.1" inputmode="decimal"></div>
     </div>
     <div class="btnrow"><button class="cal" id="calBtn">คาลิเบรตความสูงกล้องด้วยชิ้นต้นแบบ</button></div>
@@ -1470,7 +1471,7 @@
   let models = store.get('models', DEFAULT_MODELS);
   models.forEach((m) => { if (!m.ends) m.ends = m.L.n / Math.min(m.W.n, m.T.n) > 5 ? 'manual' : 'cam'; m.name = m.name.replace(/^รุ่น(?=\s*\d)/, 'พาร์ท'); });
   let selId = store.get('sel', models[0].id);
-  const cfg = Object.assign({ Z: 800, comp: true, lchk: 1.5, snd: true, sheet: true, station: 'iPad-1', dent: 0.8, cornerR: 5, shots: 6, surfOn: true, surf: 1.0, zoom: true, live: true, camId: '', camLabel: '', res: 'auto', focusLock: true, ppm: 'auto' }, store.get('cfg', {}));
+  const cfg = Object.assign({ Z: 800, comp: true, lchk: 1.5, snd: true, sheet: true, station: 'iPad-1', dent: 0.8, cornerR: 5, surfC: 16, shots: 6, surfOn: true, surf: 1.0, zoom: true, live: true, camId: '', camLabel: '', res: 'auto', focusLock: true, ppm: 'auto' }, store.get('cfg', {}));
   // กล้อง: camId ว่าง = กล้องในตัว (iPad: กล้องหลัง) ทำงานแบบเดิม · เลือกกล้อง USB = ขอความละเอียดสูงสุด + วัดละเอียดขึ้น
   // ----- ตั้งค่าระบบ (Supervisor ตั้ง ใช้ร่วมทุกเครื่อง) -----
   const SYS_DEF = { masterOn: true, masterName: 'Gauge block 50 mm', mL: 50, mW: 35, mT: 9, mTol: 0.2,
@@ -1500,7 +1501,7 @@
   let hist = store.get('hist', []);
   let retakes = store.get('retakes', 0);
   const M = () => (masterMode ? masterModel() : models.find((m) => m.id === selId) || models[0]);
-  const NAMES = { L: 'ความยาว', W: 'ความกว้าง', T: 'ความหนา', F: 'ความเต็มกรอบ', S: 'ผิวหน้า', E: 'หน้าปลาย' };
+  const NAMES = { L: 'ความยาว', W: 'ความกว้าง', T: 'ความหนา', F: 'กรอบพิกัด', S: 'ผิวหน้า', E: 'หน้าปลาย' };
   if (cfg.full === false && !cfg.shotsSet) cfg.shots = 2;
   const endsManual = () => cfg.shots === 6 && M().ends === 'manual';
   const S = () => (masterMode ? 2 : cfg.shots === 2 ? 2 : cfg.shots === 4 || endsManual() ? 4 : 6);      // จำนวนภาพต่อการตรวจ 1 ครั้ง
@@ -1575,7 +1576,7 @@
     $('fRes').value = cfg.res; $('fPpm').value = String(cfg.ppm); $('fFocus').checked = !!cfg.focusLock;
     $('camInfo').textContent = LIVE.info ? 'กำลังใช้: ' + LIVE.info : 'ยังไม่ได้เปิดกล้อง · เปิดหน้าตรวจงานเพื่อดูว่ากล้องส่งภาพความละเอียดเท่าไหร่';
     listCameras(false);
-    $('fComp').checked = cfg.comp; $('fZ').value = Math.round(cfg.Z); $('fLchk').value = cfg.lchk; $('fDent').value = cfg.dent; $('fCornerR').value = cfg.cornerR; $('fShots').value = String(cfg.shots); $('fSurfOn').checked = cfg.surfOn; $('fSurf').value = cfg.surf; $('fSnd').checked = cfg.snd;
+    $('fComp').checked = cfg.comp; $('fZ').value = Math.round(cfg.Z); $('fLchk').value = cfg.lchk; $('fDent').value = cfg.dent; $('fCornerR').value = cfg.cornerR; $('fSurfC').value = cfg.surfC || 16; $('fShots').value = String(cfg.shots); $('fSurfOn').checked = cfg.surfOn; $('fSurf').value = cfg.surf; $('fSnd').checked = cfg.snd;
   }
   function readSet() {
     const num = (id, d, z) => { const v = parseFloat($(id).value); return v > 0 || (z && v === 0) ? v : d; };
@@ -1588,7 +1589,7 @@
       PX_PER_MM = ppmFor(); LIVE.focus = '';   // เปลี่ยนกล้อง → ต้องเช็คมาสเตอร์ใหม่ (masterKey เปลี่ยนเอง)
       if (changed && (LIVE.stream || LIVE.sim)) { stopLive(); LIVE.failed = false; if (cfg.live) setTimeout(() => startLive(), 300); }
     }
-    cfg.comp = $('fComp').checked; cfg.Z = num('fZ', cfg.Z); cfg.lchk = num('fLchk', cfg.lchk); cfg.dent = num('fDent', cfg.dent); cfg.cornerR = Math.max(0, Math.min(20, num('fCornerR', cfg.cornerR))); cfg.shots = +$('fShots').value; cfg.shotsSet = true; cfg.surfOn = $('fSurfOn').checked; cfg.surf = num('fSurf', cfg.surf); cfg.snd = $('fSnd').checked;
+    cfg.comp = $('fComp').checked; cfg.Z = num('fZ', cfg.Z); cfg.lchk = num('fLchk', cfg.lchk); cfg.dent = num('fDent', cfg.dent); cfg.cornerR = Math.max(0, Math.min(20, num('fCornerR', cfg.cornerR))); cfg.surfC = Math.round(Math.max(8, Math.min(100, num('fSurfC', cfg.surfC || 16)))); cfg.shots = +$('fShots').value; cfg.shotsSet = true; cfg.surfOn = $('fSurfOn').checked; cfg.surf = num('fSurf', cfg.surf); cfg.snd = $('fSnd').checked;
     store.set('models', models); store.set('cfg', cfg); applyModel();
   }
   $('camFind').onclick = () => { $('camHint').textContent = 'กำลังค้นหา…'; listCameras(true); };
@@ -1630,16 +1631,86 @@
   }
   const perShot = (list) => (list && list.length > 1 ? list.map((o) => '①②③④⑤⑥'[o.s - 1] + '\u00a0' + o.v.toFixed(2)).join('  ') : null);
 
-  // ความเต็มกรอบ: รอยเว้าลึกสุดจากทุกภาพ (แปลงเป็น mm จริงด้วยความสูงผิวบนของแต่ละภาพ)
-  function fillEval(r) {
+  // =============== กรอบพิกัด (Tolerance zone) ===============
+  //  1) จับขอบชิ้นงาน → หาจุดกลางและแนวแกนชิ้นงาน (สี่เหลี่ยมเล็กสุดที่ครอบขอบ)
+  //  2) วางกรอบตามขนาดมาตรฐานที่จุดกลาง: กรอบนอก = ขนาด + พิกัดบวก · กรอบใน = ขนาด − พิกัดลบ
+  //     (มุมกรอบในโค้งตามค่า "มุมชิ้นงานโค้งได้" เพื่อไม่ให้มุมโค้งจากงานปั๊มถูกนับว่าหลุดกรอบ)
+  //  3) ขอบชิ้นงานทุกจุดต้องอยู่ในแถบระหว่างกรอบใน–กรอบนอก จึงผ่าน
+  //  ค่าที่ได้ = ระยะหลุดกรอบมากสุด (mm): มากกว่า 0 = หลุดกรอบ · ติดลบ = ยังเหลือระยะถึงขอบกรอบ
+  function zoneSpecs(n, swap) {   // พิกัดของ 2 ด้านที่เห็นในภาพที่ n → [ด้านยาว, ด้านสั้น]
+    const m = M();
+    let a, b;
+    if (n >= 5) { a = m.W; b = m.T; }                                  // หน้าปลาย: กว้าง × หนา
+    else { a = m.L; b = (n === 1 || n === 3) !== !!swap ? m.W : m.T; } // ภาพ 1/3 เห็นกว้าง · ภาพ 2/4 เห็นหนา (สลับเมื่อวางสลับด้าน)
+    return a.n >= b.n ? [a, b] : [b, a];
+  }
+  function zoneGeom(Ls, Ss, mg) {   // ครึ่งขนาดกรอบ (mm จริง) · mg = ค่าเผื่อเพิ่มตอนยังเป็นค่าชั่วคราว
+    mg = mg || 0;
+    const Ou = (Ls.n + Ls.p + mg) / 2, Ov = (Ss.n + Ss.p + mg) / 2;
+    const Iu = Math.max(0, (Ls.n - Ls.m - mg) / 2), Iv = Math.max(0, (Ss.n - Ss.m - mg) / 2);
+    return { Ou, Ov, Iu, Iv, R: Math.max(0, Math.min(cfg.cornerR || 0, Iu, Iv)) };
+  }
+  // ภาพที่ยังไม่รู้ว่าวางด้านไหนขึ้น: เดาจากขนาดด้านสั้นที่เห็น (ใกล้ความกว้างหรือความหนามาตรฐานกว่า)
+  function zoneGuess(n, Xa) {
+    const m = M();
+    if (n >= 5) { const [Ls, Ss] = zoneSpecs(5); return { Ls, Ss, h: m.L.n, sw: false }; }
+    const sw = Math.abs(m.W.n - m.T.n) > 1 && Math.abs(Xa * fac(m.W.n) - m.T.n) < Math.abs(Xa * fac(m.T.n) - m.W.n);
+    const [Ls, Ss] = zoneSpecs(1, sw);
+    return { Ls, Ss, h: sw ? m.W.n : m.T.n, sw };
+  }
+  // ระยะหลุดกรอบของจุด (u, v) mm: + = หลุด · − = ยังเหลือระยะ
+  const zOut = (u, v, g) => { const dx = Math.abs(u) - g.Ou, dy = Math.abs(v) - g.Ov; return dx > 0 || dy > 0 ? Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) : Math.max(dx, dy); };
+  const zIn = (u, v, g) => { const qx = Math.abs(u) - (g.Iu - g.R), qy = Math.abs(v) - (g.Iv - g.R); return g.R - Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) - Math.min(Math.max(qx, qy), 0); };
+  // zc = ขอบชิ้นงาน [u0,v0,u1,v1,...] (mm ระนาบบอร์ด เทียบจุดกลาง · u = แนวด้านยาว) · f = ตัวชดเชยความสูง
+  const CORNER_TOL_MM = 0.3;   // เผื่อความคลาดเคลื่อนของภาพที่มุม
+  function zoneShot(zc, g, f) {
+    const N = zc.length >> 1, di = new Float32Array(N);
+    let o = -Infinity, io = 0, iw = -Infinity, ii = 0;
+    for (let i = 0; i < N; i++) {
+      const u = zc[2 * i] * f, v = zc[2 * i + 1] * f, d = zOut(u, v, g);
+      if (d > o) { o = d; io = i; }
+      di[i] = zIn(u, v, g);
+    }
+    // เว้าเข้าในกรอบใน: ต้องต่อเนื่องอย่างน้อย 5 จุด (ตัดสัญญาณรบกวน 1–2 พิกเซล)
+    for (let i = 0; i < N; i++) { let mn = Infinity; for (let k = -2; k <= 2; k++) mn = Math.min(mn, di[(i + k + N) % N]); if (mn > iw) { iw = mn; ii = i; } }
+    // มุมมน: วัดระยะจากมุมกรอบที่จับชิ้นงานถึงขอบจริง · มุมโค้งรัศมี r จะห่างจากมุม r(√2−1)
+    //  ถ้ามนกว่ารัศมีที่ยอมรับ (ค่าตั้ง "มุมชิ้นงานโค้งได้") จนไม่เป็นเหลี่ยม → นับเป็นตำหนิ
+    let A = 0, B = 0; for (let i = 0; i < N; i++) { A = Math.max(A, Math.abs(zc[2 * i] * f)); B = Math.max(B, Math.abs(zc[2 * i + 1] * f)); }
+    let c = -Infinity, ic = 0;
+    for (const [sx, sy] of [[1, 1], [-1, 1], [-1, -1], [1, -1]]) {
+      let mn = Infinity, mi = 0;
+      for (let i = 0; i < N; i++) { const d = Math.hypot(zc[2 * i] * f - sx * A, zc[2 * i + 1] * f - sy * B); if (d < mn) { mn = d; mi = i; } }
+      const ex = mn - (cfg.cornerR || 0) * (Math.SQRT2 - 1) - CORNER_TOL_MM;
+      if (ex > c) { c = ex; ic = mi; }
+    }
+    return { o, i: iw, c, io, ii, ic };
+  }
+  function zoneEval(r, mg) {
+    if (!r) return null;
+    const m = M(), Lh = r.L1 != null ? r.L1 : r.L != null ? r.L : m.L.n;
+    let sw = !!r.swap, h1 = r.h1;
+    if (!r.final && r.tm !== 'manual' && cur.p1) { const g = zoneGuess(1, cur.p1.Xa); sw = g.sw; h1 = g.h; }
+    const per = []; let best = null;
+    for (let n = 1; n <= 6; n++) {
+      const p = cur['p' + n]; if (!p || !p.zc) continue;
+      const h = n >= 5 ? Lh : n % 2 ? h1 : r.h2;
+      const [Ls, Ss] = zoneSpecs(n, sw), z = zoneShot(p.zc, zoneGeom(Ls, Ss, mg), fac(h));
+      const v = Math.max(z.o, z.i, z.c), o = { s: n, v, k: v === z.o ? 'out' : v === z.i ? 'in' : 'corner' };
+      per.push(o); if (!best || o.v > best.v) best = o;
+    }
+    return best ? { z: best.v, zs: best.s, zk: best.k, per } : null;
+  }
+
+  // ผลรวมทุกภาพ: กรอบพิกัด (แทนเกณฑ์ขนาด + รอยเว้าเดิม) และตำหนิผิว
+  function fillEval(r, mg) {
     if (!r) return null;
     const m = M(), T = r.h1 != null ? r.h1 : m.T.n, W = r.h2 != null ? r.h2 : m.W.n;
     const Lh = r.L1 != null ? r.L1 : r.L != null ? r.L : m.L.n;
     const shots = [[cur.p1, T], [cur.p2, W], [cur.p3, T], [cur.p4, W], [cur.p5, Lh], [cur.p6, Lh]].filter(([p]) => p && p.dentA != null);
     if (!shots.length) return null;
-    const per = shots.map(([p, h]) => p.dentA * fac(h));
+    const ze = zoneEval(r, mg) || { z: null, per: [] };
     const su = shots.filter(([p]) => p.surfA != null && !p.surfOk).map(([p, h]) => ({ d: p.surfA * fac(h), n: p.surfN || 0 }));
-    return { dent: Math.max(...per), fill: Math.min(...shots.map(([p]) => p.fillA)), faces: shots.length, per,
+    return { dent: ze.z, zs: ze.zs, zk: ze.zk, zper: ze.per, fill: Math.min(...shots.map(([p]) => p.fillA)), faces: ze.per.length || shots.length,
       surf: su.length ? Math.max(...su.map((x) => x.d)) : null, surfN: su.reduce((a, x) => a + x.n, 0) };
   }
 
@@ -1797,16 +1868,17 @@
     if (prov) { el.classList.add('prov'); $('b' + k).textContent = 'ค่าชั่วคราว'; return; }
     el.classList.add(ok ? 'ok' : 'ng'); $('b' + k).textContent = (ok ? '✓ ' : '✗ ') + sgn(d);
   }
-  function setFill(fe, prov) {
-    const el = $('dF'), lim = cfg.dent;
-    el.className = 'dim'; $('sF').textContent = 'เว้าได้ ≤ ' + lim + ' mm';
-    if (!fe) { el.classList.add('wait'); $('vF').textContent = '—'; $('bF').textContent = 'รอวัด'; $('xF').classList.add('hide'); return; }
-    const ok = fe.dent <= lim;
-    $('vF').textContent = fe.dent.toFixed(2);
-    $('xF').classList.remove('hide'); $('xF').textContent = 'เว้าลึกสุด · ' + fe.faces + ' หน้า';
-    $('nF').style.left = Math.max(2, Math.min(98, 50 + fe.dent / (lim * 2) * 50)) + '%';
+  function setFill(fe, prov) {   // การ์ดกรอบพิกัด
+    const el = $('dF');
+    el.className = 'dim'; $('sF').textContent = 'ขอบต้องอยู่ในกรอบ ± พิกัด';
+    if (!fe || fe.dent == null) { el.classList.add('wait'); $('vF').textContent = '—'; $('bF').textContent = 'รอวัด'; $('xF').classList.add('hide'); return; }
+    const z = fe.dent, ok = z <= 0;
+    $('vF').textContent = Math.max(0, z).toFixed(2);
+    $('xF').classList.remove('hide');
+    $('xF').textContent = (ok ? 'เหลือถึงขอบกรอบ ' + (-z).toFixed(2) + ' mm' : (fe.zk === 'in' ? 'เว้าเข้าในกรอบ' : fe.zk === 'corner' ? 'มุมมนเกิน' : 'เกินกรอบนอก') + (fe.zs ? ' · ภาพที่ ' + fe.zs : '')) + ' · ' + fe.faces + ' หน้า';
+    $('nF').style.left = Math.max(2, Math.min(98, 50 + z / 0.5 * 50)) + '%';
     if (prov) { el.classList.add('prov'); $('bF').textContent = 'ค่าชั่วคราว'; return; }
-    el.classList.add(ok ? 'ok' : 'ng'); $('bF').textContent = ok ? '✓ เต็มกรอบ' : '✗ มีรอยเว้า';
+    el.classList.add(ok ? 'ok' : 'ng'); $('bF').textContent = ok ? '✓ อยู่ในกรอบ' : '✗ หลุดกรอบ';
   }
   function setSurf(fe, prov) {
     const el = $('dS'), lim = cfg.surf;
@@ -1833,7 +1905,7 @@
     setDim('L', a.L, false, perShot(a.Ls));
     setDim('W', a.W, false, perShot(a.Ws) || (a.swap ? 'สลับด้านอัตโนมัติ' : null));
     setDim('T', a.T, false, a.tm === 'manual' ? 'กรอกเอง' : perShot(a.Ts) || 'จากภาพที่ 2');
-    setFill(a.dent != null ? { dent: a.dent, fill: a.fill, faces: a.faces } : null, false);
+    setFill(a.dent != null ? { dent: a.dent, zs: a.zs, zk: a.zk, fill: a.fill, faces: a.faces } : null, false);
     setSurf(a.surf != null ? { surf: a.surf, surfN: a.surfN, faces: a.faces } : null, false);
   }
 
@@ -1991,16 +2063,18 @@
   // คะแนนความห่างจากค่ามาตรฐาน (เทียบกับพิกัดแต่ละด้าน) ยิ่งน้อยยิ่งดี
   function score(a) {
     const m = M();
-    return Math.max((a.dent || 0) / cfg.dent, (a.surf || 0) / cfg.surf, ...['L', 'W', 'T'].map((k) => { const d = a[k] - m[k].n, t = d >= 0 ? m[k].p : m[k].m; return Math.abs(d) / Math.max(t, 0.05); }));
+    return Math.max(a.dent != null ? 1 + a.dent / 0.5 : 0, (a.surf || 0) / cfg.surf, ...['L', 'W', 'T'].map((k) => { const d = a[k] - m[k].n, t = d >= 0 ? m[k].p : m[k].m; return Math.abs(d) / Math.max(t, 0.05); }));
   }
 
   // ตรวจจุดที่ไม่ผ่านจากภาพที่ถ่ายไปแล้ว
   //  early = ยังถ่ายไม่ครบ: ขนาดจากภาพที่ 1 เป็นค่าชั่วคราว (ยังไม่รู้ความหนาจริง) จึงตัดสินไม่ผ่านเมื่อเกินพิกัดชัดเจน (เผื่อ 0.5 mm)
   function evalBad(r, early) {
-    const m = M(), fe = fillEval(r) || { dent: null, fill: null, faces: 0, surf: null, surfN: 0 };
-    const mg = early && !r.final ? 0.5 : 0;
-    const bad = ['L', 'W', 'T'].filter((k) => r[k] != null && !inTol(r[k], { n: m[k].n, p: m[k].p + mg, m: m[k].m + mg }));
-    if (fe.dent != null && fe.dent > cfg.dent) bad.push('F');
+    const m = M(), mg = early && !r.final ? 0.5 : 0;
+    const fe = fillEval(r, mg) || { dent: null, fill: null, faces: 0, surf: null, surfN: 0 };
+    // ตัดสินด้วยกรอบพิกัด (ครอบคลุมขนาด ยาว/กว้าง/หนา และรอยเว้า ในทุกภาพ)
+    const bad = fe.dent != null ? (fe.dent > 0 ? ['F'] : [])
+      : ['L', 'W', 'T'].filter((k) => r[k] != null && !inTol(r[k], { n: m[k].n, p: m[k].p + mg, m: m[k].m + mg }));   // สำรอง: ไม่มีข้อมูลขอบ
+    if (r.tm === 'manual' && r.T != null && !inTol(r.T, m.T) && !bad.includes('T')) bad.push('T');   // ความหนากรอกเอง (ไม่มีภาพ)
     if (cfg.surfOn && fe.surf != null && fe.surf > cfg.surf) bad.push('S');
     return { bad, fe };
   }
@@ -2015,10 +2089,11 @@
     if (surfNg && !bad.includes('S')) bad.push('S');
     const ends = stopAt ? '' : endsManual() ? (cur.endsOk ? 'ok' : 'ng') : (cur.p5 ? 'cam' : '');
     if (ends === 'ng') bad.push('E');
-    const keep = (k) => (r.final || bad.includes(k) ? r[k] : null);   // ค่าชั่วคราวที่ยังไม่ยืนยัน ไม่บันทึก
-    const keepL = (l, k) => (r.final ? l || [] : bad.includes(k) ? [{ s: 1, v: r[k] }] : []);
+    const mm = M(), badK = (k) => bad.includes(k) || (bad.includes('F') && r[k] != null && !inTol(r[k], mm[k]));
+    const keep = (k) => (r.final || badK(k) ? r[k] : null);   // ค่าชั่วคราวที่ยังไม่ยืนยัน ไม่บันทึก
+    const keepL = (l, k) => (r.final ? l || [] : badK(k) ? [{ s: 1, v: r[k] }] : []);
     cur.attempts.push({ v: bad.length ? 'F' : 'P', bad, t: Date.now(), Ls: keepL(r.Ls, 'L'), Ws: keepL(r.Ws, 'W'), Ts: r.Ts || [], L: keep('L'), W: keep('W'), T: r.T ?? null, L1: r.final ? r.L1 ?? null : null, L2: r.L2 ?? null, tm: r.tm || 'cam', swap: !!r.swap, rms: cur.p1.rms, max: cur.p1.max,
-      dent: fe.dent, fill: fe.fill, faces: fe.faces, surf: cfg.surfOn ? fe.surf : null, surfN: fe.surfN, ends, stopAt: early ? stopAt : null, surfOk: cur.surfOkAt || null });
+      dent: fe.dent, zs: fe.zs || null, zk: fe.zk || null, fill: fe.fill, faces: fe.faces, surf: cfg.surfOn ? fe.surf : null, surfN: fe.surfN, ends, stopAt: early ? stopAt : null, surfOk: cur.surfOkAt || null });
     cur.surfOkAt = null;
     cur.endsOk = null;
     const d = decide(cur.attempts.map((a) => a.v));
@@ -2079,7 +2154,7 @@
 
   function reasonTxt(a) {
     const m = M(), out = ['L', 'W', 'T'].filter((k) => a[k] != null && !inTol(a[k], m[k])).map((k) => NAMES[k] + ' ' + sgn(a[k] - m[k].n));
-    if (a.dent != null && a.dent > cfg.dent) out.push('รอยเว้า ' + a.dent.toFixed(2) + ' mm');
+    if (a.dent != null && a.dent > 0 && !out.length) out.push((a.zk === 'in' ? 'รอยเว้า/ขอบแหว่ง เข้าในกรอบพิกัด ' : a.zk === 'corner' ? 'มุมมนเกิน (รอยเว้าที่มุม) นอกกรอบพิกัด ' : 'ขอบเกินกรอบพิกัด ') + a.dent.toFixed(2) + ' mm' + (a.zs ? ' (ภาพที่ ' + a.zs + ')' : ''));
     if (a.surf != null && cfg.surfOn && a.surf > cfg.surf) out.push('ตำหนิผิว ' + a.surf.toFixed(2) + ' mm' + (a.surfN > 1 ? ' (' + a.surfN + ' จุด)' : ''));
     if (a.ends === 'ng') out.push('หน้าปลายมีตำหนิ (พนักงานตรวจ)');
     if (a.stopAt) out.push('หยุดวัดที่ภาพที่ ' + a.stopAt + '/' + S());
@@ -2102,9 +2177,9 @@
       $('vTitle').innerHTML = 'ผ่าน<small>PASS</small>';
       $('vSub').innerHTML = m.name + ' · ชิ้นที่ #' + d.rec.n + (nA > 1 ? ' · ผ่านหลังตรวจ ' + nA + ' ครั้ง · บันทึกค่าครั้งสุดท้าย' : ' · ทุกขนาดอยู่ในพิกัด') + (d.rec.by === 'operator' ? '<br>ยืนยันผลโดยพนักงาน (ตรวจด้วยเครื่องมือวัด)' : '') + (d.rec.recheck ? '<br>ตรวจซ้ำตามคำขอ · ผลยังผ่านเหมือนเดิม ไม่นับเพิ่ม' : '');
     } else if (kind === 'fail') {
-      const bad = ['L', 'W', 'T'].filter((k) => a[k] != null && !inTol(a[k], m[k])).concat(a.dent != null && a.dent > cfg.dent ? ['F'] : [], a.surf != null && cfg.surfOn && a.surf > cfg.surf ? ['S'] : [], a.ends === 'ng' ? ['E'] : []);
+      const bad = ['L', 'W', 'T'].filter((k) => a[k] != null && !inTol(a[k], m[k])).concat(a.dent != null && a.dent > 0 ? ['F'] : [], a.surf != null && cfg.surfOn && a.surf > cfg.surf ? ['S'] : [], a.ends === 'ng' ? ['E'] : []);
       $('vTitle').innerHTML = 'ไม่ผ่าน<small>REJECT</small>';
-      $('vSub').innerHTML = m.name + ' · ชิ้นที่ #' + d.rec.n + (d.rec.by === 'operator' ? ' · พนักงานตัดสินไม่ผ่าน (ตรวจด้วยเครื่องมือวัด)' : (bad.filter((k) => 'LWT'.includes(k)).length ? ' · ขนาดเกินพิกัด ' + bad.filter((k) => 'LWT'.includes(k)).length + ' ด้าน' : '') + (bad.includes('F') ? ' · มีรอยเว้า/ขอบแหว่ง' : '') + (bad.includes('S') ? ' · มีตำหนิบนผิว' : '') + (bad.includes('E') ? ' · หน้าปลายมีตำหนิ' : '')) + (nA > 1 ? ' · ตรวจ ' + nA + ' ครั้ง' : '') + (d.rec.recheck ? '<br>ตรวจซ้ำตามคำขอ · เปลี่ยนจากผ่านเป็นไม่ผ่าน (ยอดผ่าน −1)' : '') + '<br>แยกชิ้นงานออกจากไลน์';
+      $('vSub').innerHTML = m.name + ' · ชิ้นที่ #' + d.rec.n + (d.rec.by === 'operator' ? ' · พนักงานตัดสินไม่ผ่าน (ตรวจด้วยเครื่องมือวัด)' : (bad.filter((k) => 'LWT'.includes(k)).length ? ' · ขนาดเกินพิกัด ' + bad.filter((k) => 'LWT'.includes(k)).length + ' ด้าน' : '') + (bad.includes('F') && !bad.filter((k) => 'LWT'.includes(k)).length ? ' · ขอบหลุดกรอบพิกัด' : '') + (bad.includes('S') ? ' · มีตำหนิบนผิว' : '') + (bad.includes('E') ? ' · หน้าปลายมีตำหนิ' : '')) + (nA > 1 ? ' · ตรวจ ' + nA + ' ครั้ง' : '') + (d.rec.recheck ? '<br>ตรวจซ้ำตามคำขอ · เปลี่ยนจากผ่านเป็นไม่ผ่าน (ยอดผ่าน −1)' : '') + '<br>แยกชิ้นงานออกจากไลน์';
     } else if (kind === 'retest') {
       $('vTitle').innerHTML = 'ตรวจซ้ำ<small>ครั้งที่ ' + (nA + 1) + ' จาก 5</small>';
       $('vSub').innerHTML = (a.stopAt ? 'พบจุดไม่ผ่านที่ภาพที่ ' + a.stopAt + '/' + S() + ' · หยุดวัดทันที<br>' : '') + d.why + '<br>ยังไม่บันทึกผล และยังไม่นับยอด';
@@ -2117,9 +2192,9 @@
       const ok = inTol(a[k], m[k]);
       return '<div class="vrow ' + (ok ? 'ok' : 'ng') + '"><span class="ic">' + (ok ? '✓' : '✗') + '</span><span class="nm">' + NAMES[k] + '<small>' + tolTxt(m[k]) + '</small></span>' +
         '<span class="vv">' + a[k].toFixed(2) + '</span><span class="dd">' + sgn(a[k] - m[k].n) + '</span></div>';
-    }).join('') + (a.dent != null ? (() => { const ok = a.dent <= cfg.dent;
-      return '<div class="vrow ' + (ok ? 'ok' : 'ng') + '"><span class="ic">' + (ok ? '✓' : '✗') + '</span><span class="nm">ความเต็มกรอบ<small>เว้าได้ไม่เกิน ' + cfg.dent + ' mm · ตรวจ ' + a.faces + ' หน้า</small></span>' +
-        '<span class="vv">' + a.dent.toFixed(2) + '</span><span class="dd">' + (ok ? 'เต็มกรอบ' : 'มีรอยเว้า') + '</span></div>'; })() : '') +
+    }).join('') + (a.dent != null ? (() => { const ok = a.dent <= 0;
+      return '<div class="vrow ' + (ok ? 'ok' : 'ng') + '"><span class="ic">' + (ok ? '✓' : '✗') + '</span><span class="nm">กรอบพิกัด<small>ขอบต้องอยู่ในกรอบ ± พิกัด · ตรวจ ' + a.faces + ' หน้า</small></span>' +
+        '<span class="vv">' + Math.max(0, a.dent).toFixed(2) + '</span><span class="dd">' + (ok ? 'อยู่ในกรอบ' : a.zk === 'in' ? 'เว้าเข้าในกรอบ' + (a.zs ? ' ภาพ ' + a.zs : '') : a.zk === 'corner' ? 'มุมมนเกิน' + (a.zs ? ' ภาพ ' + a.zs : '') : 'เกินกรอบนอก' + (a.zs ? ' ภาพ ' + a.zs : '')) + '</span></div>'; })() : '') +
       (a.surf != null ? (() => { const ok = a.surf <= cfg.surf;
       return '<div class="vrow ' + (ok ? 'ok' : 'ng') + '"><span class="ic">' + (ok ? '✓' : '✗') + '</span><span class="nm">ผิวหน้า<small>ตำหนิได้ไม่เกิน ' + cfg.surf + ' mm' + (a.surfN ? ' · พบ ' + a.surfN + ' จุด' : '') + '</small></span>' +
         '<span class="vv">' + a.surf.toFixed(2) + '</span><span class="dd">' + (ok ? 'เรียบร้อย' : 'มีตำหนิ') + '</span></div>'; })() : '') +
@@ -2204,6 +2279,7 @@
     if (!a) return 1;
     if (a.stopAt) return a.stopAt;
     const m = M(), b = a.bad || [], has = (n) => !!cur['p' + n];
+    if (b.includes('F') && a.zs && has(a.zs)) return a.zs;
     const ex = (v, s) => Math.max(v - (s.n + s.p), (s.n - s.m) - v);
     for (const k of ['L', 'W', 'T']) {
       const l = a[k + 's'];
@@ -2299,7 +2375,7 @@
     ['L', 'W', 'T'].forEach((k) => { const a = mine.map((h) => h[k]).filter((v) => v != null); $('st' + k).textContent = a.length ? mean(a).toFixed(2) + ' ± ' + sd(a).toFixed(2) : '–'; });
     try { renderJob(); } catch (e) {}
     $('hList').innerHTML = hist.length ? hist.slice(-80).reverse().map((h) =>
-      '<div class="hr"><span class="n">#' + h.n + '</span><span class="m">' + ['L', 'W', 'T'].map((k) => (h[k] != null ? h[k].toFixed(1) : '–')).join(' × ') + (h.dent != null ? ' · เว้า ' + h.dent.toFixed(1) : '') + (h.surf != null ? ' · ผิว ' + h.surf.toFixed(1) : '') +
+      '<div class="hr"><span class="n">#' + h.n + '</span><span class="m">' + ['L', 'W', 'T'].map((k) => (h[k] != null ? h[k].toFixed(1) : '–')).join(' × ') + (h.dent != null && h.dent > 0 ? ' · หลุดกรอบ ' + h.dent.toFixed(2) : '') + (h.surf != null ? ' · ผิว ' + h.surf.toFixed(1) : '') +
       '<small>' + hhmm(h.t) + ' · ' + h.model + (h.user ? ' · ' + h.user : '') + (h.tm === 'manual' ? ' · หนากรอกเอง' : '') + ((h.attempts || 1) > 1 ? '<span class="at">' + h.seq.split('').map((c) => (c === 'P' ? '✓' : '✗')).join('') + (h.by === 'operator' ? ' 📏' : '') + '</span>' : '') + '</small></span><span class="s ' + (h.synced ? 'ok' : 'err') + '" title="Google Sheet">' + (h.synced ? '☁ ✓' : '☁ …') + '</span>' + '<span class="chip ' + h.verdict + '">' + (h.verdict === 'pass' ? 'ผ่าน' : 'ไม่ผ่าน') + '</span>' + '</div>').join('')
       : '<div class="empty">ยังไม่มีประวัติ</div>';
   }
@@ -2451,20 +2527,37 @@
       // มุมแหว่ง: ระยะจากมุมกรอบถึงขอบจริงที่ใกล้ที่สุด
       let cornerMax = 0, worstC = null;
       for (const q of pts) { let mn = Infinity; for (let i = 0; i < N; i += 1) mn = Math.min(mn, Math.hypot(cd[2 * i] - q.x, cd[2 * i + 1] - q.y)); if (mn > cornerMax) { cornerMax = mn; worstC = q; } }
-      const cornerPx = Math.max(0, (cornerMax - CR * (Math.SQRT2 - 1)) * Math.SQRT2 - CORNER_ALLOW_MM * PX_PER_MM);   // หักส่วนโค้งที่ยอมรับ แล้วแปลงเป็นขนาดรอยแหว่งที่มุม
+      const cornerPx = Math.max(0, (cornerMax - CR * (Math.SQRT2 - 1)) * Math.SQRT2 - CORNER_ALLOW_MM * PX_PER_MM);
+      // ----- กรอบพิกัด: เก็บขอบชิ้นงานเทียบจุดกลาง (mm ระนาบบอร์ด · u = แนวด้านยาว) ไว้ตัดสินหลังรู้ความสูงจริง -----
+      const longU = hw >= hh, zA = longU ? u1 : u2, zB = longU ? u2 : u1, zc = new Float32Array(2 * N);
+      for (let i = 0; i < N; i++) { const [u, v] = loc(cd[2 * i], cd[2 * i + 1]); zc[2 * i] = (longU ? u : v) / PX_PER_MM; zc[2 * i + 1] = (longU ? v : u) / PX_PER_MM; }   // หักส่วนโค้งที่ยอมรับ แล้วแปลงเป็นขนาดรอยแหว่งที่มุม
       const dentPx = Math.max(edgeMax, cornerPx);
       const wx = cornerPx > edgeMax ? worstC.x : cd[2 * worst], wy = cornerPx > edgeMax ? worstC.y : cd[2 * worst + 1];
-      // ระบายสีชมพูบริเวณที่ขาดไปจากกรอบ
-      const mRect = cv.Mat.zeros(H, W, cv.CV_8UC1), mPart = cv.Mat.zeros(H, W, cv.CV_8UC1), miss = new cv.Mat(), k3 = cv.Mat.ones(3, 3, cv.CV_8U);
-      const rp = cv.matFromArray(4, 1, cv.CV_32SC2, pts.flatMap((q) => [Math.round(q.x), Math.round(q.y)])), rv = new cv.MatVector(); rv.push_back(rp);
-      cv.fillPoly(mRect, rv, new cv.Scalar(255));
-      cv.drawContours(mPart, contours, best, new cv.Scalar(255), -1, cv.LINE_8, hier, 0);
-      cv.subtract(mRect, mPart, miss); cv.erode(miss, miss, k3);
-      out.setTo(new cv.Scalar(255, 0, 200, 255), miss);
-      [mRect, mPart, miss, k3, rp, rv, cnt].forEach((o) => o.delete());
-      for (let i = 0; i < 4; i++) cv.line(out, pts[i], pts[(i + 1) % 4], new cv.Scalar(0, 255, 0, 255), 3, cv.LINE_AA, 0);
+      // วาดกรอบพิกัด (ประมาณจากขนาดมาตรฐาน · ผลจริงคำนวณใหม่เมื่อรู้ความสูงผิวบน): แถบเขียว = ช่วงที่ขอบต้องอยู่
+      const zg = zoneGuess(cur.calib ? 1 : cur.step, Math.min(w, h)), zf = fac(zg.h), G = zoneGeom(zg.Ls, zg.Ss);
+      const toPx = (U, V) => P(cx + (U * zA[0] + V * zB[0]) / zf * PX_PER_MM, cy + (U * zA[1] + V * zB[1]) / zf * PX_PER_MM);
+      const ring = (A, B, R) => { const q = []; for (const [sx, sy, a0] of [[1, 1, 0], [-1, 1, 90], [-1, -1, 180], [1, -1, 270]]) for (let t = 0; t <= 90; t += 10) { const a = (a0 + t) * Math.PI / 180; q.push([sx * (A - R) + R * Math.cos(a), sy * (B - R) + R * Math.sin(a)]); } return q; };
+      const band = cv.Mat.zeros(H, W, cv.CV_8UC1), zcol = new cv.Scalar(0, 200, 83, 255);
+      const poly = (q) => cv.matFromArray(q.length, 1, cv.CV_32SC2, q.flatMap(([U, V]) => { const t = toPx(U, V); return [t.x, t.y]; }));
+      const qo = ring(G.Ou, G.Ov, 0), qi = ring(G.Iu, G.Iv, 0), po = poly(qo), pi = poly(qi), vo = new cv.MatVector(), vi = new cv.MatVector();
+      vo.push_back(po); vi.push_back(pi);
+      cv.fillPoly(band, vo, new cv.Scalar(255)); cv.fillPoly(band, vi, new cv.Scalar(0));
+      const tint = new cv.Mat(H, W, out.type(), new cv.Scalar(0, 200, 83, 255)), mix = new cv.Mat();
+      cv.addWeighted(out, 0.78, tint, 0.22, 0, mix); mix.copyTo(out, band);
+      cv.polylines(out, vo, true, zcol, 2, cv.LINE_AA, 0); cv.polylines(out, vi, true, new cv.Scalar(33, 150, 243, 255), 2, cv.LINE_AA, 0);   // เขียว = กรอบนอก · น้ำเงิน = กรอบใน
+      [band, tint, mix, po, pi, vo, vi].forEach((o) => o.delete());
       cv.drawContours(out, contours, best, new cv.Scalar(255, 0, 0, 255), 2, cv.LINE_8, hier, 100);
-      if (dentPx / PX_PER_MM > cfg.dent * 0.6) cv.circle(out, P(wx, wy), 22, new cv.Scalar(255, 0, 200, 255), 4, cv.LINE_AA, 0);
+      // จุดที่หลุดกรอบ (ชมพู) + วงรอบจุดที่หลุดมากสุด
+      let zo = -Infinity, zi = -Infinity, zw = null;
+      for (let i = 0; i < N; i++) {
+        const U = zc[2 * i] * zf, V = zc[2 * i + 1] * zf, a = zOut(U, V, G), b = zIn(U, V, G), d = Math.max(a, b);
+        zo = Math.max(zo, a); zi = Math.max(zi, b);
+        if (d > 0) { cv.circle(out, P(cd[2 * i], cd[2 * i + 1]), 2, new cv.Scalar(255, 0, 200, 255), -1, cv.LINE_8, 0); if (!zw || d > zw.d) zw = { d, x: cd[2 * i], y: cd[2 * i + 1] }; }
+      }
+      const zs1 = zoneShot(zc, G, zf);
+      if (zs1.c > 0 && (!zw || zs1.c > zw.d)) zw = { d: zs1.c, x: cd[2 * zs1.ic], y: cd[2 * zs1.ic + 1] };   // มุมมนเกิน
+      if (zw) cv.circle(out, P(zw.x, zw.y), 22, new cv.Scalar(255, 0, 200, 255), 4, cv.LINE_AA, 0);
+      cnt.delete();
       // จุดกลางบอร์ดต้องอยู่บนชิ้นงาน (กล้องอยู่เหนือกลางบอร์ด) เพื่อให้ขอบที่เห็นเป็นขอบหน้าบนจริง
       const bx = px(BOARD_W / 2), by = px(BOARD_H / 2), [bu, bv] = loc(bx, by);
       cv.line(out, P(bx - 14, by), P(bx + 14, by), new cv.Scalar(220, 38, 38, 255), 3, cv.LINE_8, 0);
@@ -2475,7 +2568,7 @@
       const fillA = bestA / (rr.size.width * rr.size.height);
       const xs = pts.map((q) => q.x), ys = pts.map((q) => q.y);
       const box = { cx: rr.center.x, cy: rr.center.y, w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
-      return { ok: true, La: Math.max(w, h), Xa: Math.min(w, h), fill: fillA, fillA, dentA: dentPx / PX_PER_MM, th: thTxt, ang, dx, dy, box };
+      return { ok: true, La: Math.max(w, h), Xa: Math.min(w, h), fill: fillA, fillA, dentA: dentPx / PX_PER_MM, th: thTxt, ang, dx, dy, box, zc, zo, zi };
     } finally { [gray, blur, bw, contours, hier, k, valid, edge, invalid, hit].forEach((o) => o.delete()); }
   }
 
@@ -2507,7 +2600,7 @@
       cv.medianBlur(g, bg, Math.round(3 * SURF_PX) * 2 + 1);          // พื้นผิวเฉลี่ยรอบ ๆ (ตัดแสงไม่สม่ำเสมอ)
       cv.subtract(bg, g, diff);                                          // ค่าบวก = มืดกว่าบริเวณรอบ ๆ
       cv.meanStdDev(diff, mean, sd, mask);
-      const th = Math.max(16, 5 * sd.data64F[0]);
+      const th = Math.max(cfg.surfC || 16, 5 * sd.data64F[0]);   // ความเข้มขั้นต่ำ (ปรับได้ในตั้งค่าเครื่องนี้) · รูลึก = เงามืดกว่า
       cv.threshold(diff, seed, th, 255, cv.THRESH_BINARY); cv.bitwise_and(seed, mask, seed);
       cv.threshold(diff, grow, th * 0.5, 255, cv.THRESH_BINARY); cv.bitwise_and(grow, mask, grow);
       const n = cv.connectedComponentsWithStats(grow, lab, st, cen, 8, cv.CV_32S);
@@ -2544,7 +2637,7 @@
           samples.push(Object.assign(o, { img: SAMP_CV.toDataURL('image/jpeg', 0.9).split(',')[1] }));
         } catch (e) {}
       }
-      return { surfA: spots.length ? spots[0].d : 0, surfN: spots.filter((s) => s.d >= 0.6).length, spots: spots.slice(0, 20), samples };
+      return { surfA: spots.length ? spots[0].d : 0, surfN: spots.filter((s) => s.d >= 0.6).length, spots: spots.slice(0, 20), samples, th: Math.round(th), pk: spots.length ? spots[0].pk : 0 };
     } finally { [M5, col, g, bl, bw, mask, cs, hi, bg, diff, mean, sd, seed, grow, lab, st, cen].forEach((o) => o.delete()); }
   }
 
@@ -2565,12 +2658,12 @@
           const sf = surfaceCheck(src, rc.Harr, p.box);
           p.surfA = sf.surfA; p.surfN = sf.surfN; p.surfSamples = sf.samples;
           sf.spots.filter((q) => q.d >= 0.6).forEach((q) => cv.circle(rc.out, P(q.x, q.y), Math.max(10, q.d * PX_PER_MM * 1.5), new cv.Scalar(255, 140, 0, 255), 3, cv.LINE_AA, 0));
-          tech += 'ผิวหน้า: ตำหนิใหญ่สุด ' + sf.surfA.toFixed(2) + ' mm · ' + sf.surfN + ' จุด\n';
+          tech += 'ผิวหน้า: ตำหนิใหญ่สุด ' + sf.surfA.toFixed(2) + ' mm · ' + sf.surfN + ' จุด' + (sf.th ? ' · เข้ม ' + sf.pk + ' / เกณฑ์ ' + sf.th : '') + '\n';
         }
         cv.imshow(ana, rc.out); rc.out.delete();
         r = Object.assign(p, { rms: rc.rms, max: rc.max });
         tech += 'บอร์ด เฉลี่ย ' + rc.rms.toFixed(2) + ' / สูงสุด ' + rc.max.toFixed(2) + ' mm | ' + rc.mmPerPx.toFixed(3) + ' mm/px\n';
-        if (p.ok) tech += 'ที่เห็นในภาพ (ก่อนชดเชย): ' + p.La.toFixed(2) + ' × ' + p.Xa.toFixed(2) + ' mm | เว้า ' + p.dentA.toFixed(2) + ' mm · เต็ม ' + (p.fillA * 100).toFixed(1) + '% | มุม ' + p.ang.toFixed(1) + '° | dx,dy ' + p.dx.toFixed(0) + ',' + p.dy.toFixed(0) + '\n';
+        if (p.ok) tech += 'ที่เห็นในภาพ (ก่อนชดเชย): ' + p.La.toFixed(2) + ' × ' + p.Xa.toFixed(2) + ' mm | กรอบพิกัด (ประมาณ) นอก ' + p.zo.toFixed(2) + ' / ใน ' + p.zi.toFixed(2) + ' mm (+ = หลุด) · เต็ม ' + (p.fillA * 100).toFixed(1) + '% | มุม ' + p.ang.toFixed(1) + '° | dx,dy ' + p.dx.toFixed(0) + ',' + p.dy.toFixed(0) + '\n';
       } else {
         const miss = [0, 1, 2, 3].filter((i) => !found[i]);
         r = { ok: false, err: 'มองไม่เห็นมาร์กเกอร์ ID ' + miss.join(', '), hint: 'อาจถูกบังหรือหลุดเฟรม จัดตำแหน่งแล้วถ่ายใหม่' };
@@ -3248,7 +3341,7 @@
     const s = r.reason || '', c = [];
     if (r.op && !r.pass) c.push('op');
     if (/ความยาว|ความกว้าง|ความหนา/.test(s)) c.push('size');
-    if (/รอยเว้า/.test(s)) c.push('dent');
+    if (/รอยเว้า|กรอบพิกัด/.test(s)) c.push('dent');
     if (/ตำหนิผิว/.test(s)) c.push('surf');
     if (/หน้าปลาย/.test(s)) c.push('ends');
     return c;
@@ -3322,7 +3415,7 @@
   function svCauseD(r) {
     const s = r.reason || '', c = [];
     if (/ความยาว/.test(s)) c.push('L'); if (/ความกว้าง/.test(s)) c.push('W'); if (/ความหนา/.test(s)) c.push('T');
-    if (/รอยเว้า/.test(s)) c.push('dent'); if (/ตำหนิผิว/.test(s)) c.push('surf'); if (/หน้าปลาย/.test(s)) c.push('ends');
+    if (/รอยเว้า|กรอบพิกัด/.test(s)) c.push('dent'); if (/ตำหนิผิว/.test(s)) c.push('surf'); if (/หน้าปลาย/.test(s)) c.push('ends');
     if (r.op && !r.pass) c.push('op');
     if (!c.length) c.push('other');
     return c;
@@ -3355,7 +3448,7 @@
         '<span class="n">' + o.pass + '</span><span class="n' + (o.fail ? ' f' : '') + '">' + o.fail + '</span><span class="n y">' + pct(o.pass, o.total) + '%</span></div>' };
     }), empty);
     // สาเหตุ
-    const CN = { L: 'ความยาวเกินพิกัด', W: 'ความกว้างเกินพิกัด', T: 'ความหนาเกินพิกัด', dent: 'รอยเว้า / ขอบแหว่ง', surf: 'ตำหนิผิว', ends: 'หน้าปลายมีตำหนิ', op: 'พนักงานตัดสิน (เครื่องมือวัด)', other: 'อื่น ๆ' };
+    const CN = { L: 'ความยาวเกินพิกัด', W: 'ความกว้างเกินพิกัด', T: 'ความหนาเกินพิกัด', dent: 'รอยเว้า / หลุดกรอบพิกัด', surf: 'ตำหนิผิว', ends: 'หน้าปลายมีตำหนิ', op: 'พนักงานตัดสิน (เครื่องมือวัด)', other: 'อื่น ๆ' };
     const C = {}; rows.filter((r) => !r.pass).forEach((r) => svCauseD(r).forEach((c) => { C[c] = (C[c] || 0) + 1; }));
     const ck = Object.keys(C).sort((a, b) => C[b] - C[a]), cm = Math.max(1, ...Object.values(C));
     svList('reason', ck.map((k) => ({ q: CN[k], html: '<div class="sv-rs"><span>' + CN[k] + '</span><b>' + C[k] + ' <small style="color:#98a0b5;font-weight:500">(' + pct(C[k], F) + '%)</small></b><div class="sv-bar2"><i style="width:' + (C[k] / cm * 100) + '%"></i></div></div>' })),
@@ -3492,7 +3585,7 @@
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = name;
     document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   }
-  const CSV_LOCAL_H = ['วันที่', 'เวลาตรวจ', 'ชิ้นที่', 'พาร์ท', 'ผล', 'ยาว (mm)', 'กว้าง (mm)', 'หนา (mm)', 'รอยเว้าลึกสุด (mm)', 'ตำหนิผิวใหญ่สุด (mm)', 'สาเหตุไม่ผ่าน', 'จำนวนครั้งที่ตรวจ', 'ตัดสินโดย', 'ผู้ตรวจ', 'สถานี', 'Lot', 'กะ'];
+  const CSV_LOCAL_H = ['วันที่', 'เวลาตรวจ', 'ชิ้นที่', 'พาร์ท', 'ผล', 'ยาว (mm)', 'กว้าง (mm)', 'หนา (mm)', 'หลุดกรอบพิกัด (mm)', 'ตำหนิผิวใหญ่สุด (mm)', 'สาเหตุไม่ผ่าน', 'จำนวนครั้งที่ตรวจ', 'ตัดสินโดย', 'ผู้ตรวจ', 'สถานี', 'Lot', 'กะ'];
   const f2c = (v) => v == null || v === '' ? '' : (+v).toFixed(2);
   function summaryRows(norm, plans) {
     const key = {}, add = (d, m) => key[d + '|' + m] || (key[d + '|' + m] = { d, m, plan: null, t: 0, p: 0, f: 0, rt: 0, size: 0, dent: 0, surf: 0, ends: 0, op: 0 });
