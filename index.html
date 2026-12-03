@@ -1338,7 +1338,7 @@
       <p class="note" id="camInfo" style="margin:4px 0 10px"></p>
       <div class="fl"><label>ชดเชยความสูงชิ้นงาน</label><input type="checkbox" class="tog" id="fComp"></div>
       <div class="fl"><label>ความสูงกล้องถึงบอร์ด (mm)</label><input type="number" id="fZ" step="1" inputmode="decimal"></div>
-      <div class="fl" style="display:none"><label>รอยเว้า / ขอบแหว่ง ลึกได้ไม่เกิน (mm)</label><input type="number" id="fDent" step="0.1" inputmode="decimal"></div>
+      <div class="fl"><label>ค่าเผื่อรอยเว้า: ขอบเว้าเข้าในกรอบในได้ไม่เกิน (mm)</label><input type="number" id="fDent" step="0.1" inputmode="decimal"></div>
       <div class="fl"><label>มุมชิ้นงานโค้งได้ (รัศมี mm · งานปั๊ม)</label><input type="number" id="fCornerR" step="0.5" inputmode="decimal"></div>
       <div class="fl"><label>จำนวนหน้าที่ตรวจ</label><select id="fShots" class="sel"><option value="6">6 หน้า (ครบทุกหน้า)</option><option value="4">4 หน้า (ขอบครบ)</option><option value="2">2 ภาพ (วัดขนาด)</option></select></div>
       <div class="fl"><label>ตรวจผิวหน้า (จุด / หลุม / รอยบิ่น)</label><input type="checkbox" class="tog" id="fSurfOn"></div>
@@ -1683,7 +1683,7 @@
       const ex = mn - (cfg.cornerR || 0) * (Math.SQRT2 - 1) - CORNER_TOL_MM;
       if (ex > c) { c = ex; ic = mi; }
     }
-    return { o, i: iw, c, io, ii, ic };
+    return { o, i: iw - (cfg.dent || 0), c, io, ii, ic };   // หักค่าเผื่อรอยเว้า
   }
   function zoneEval(r, mg) {
     if (!r) return null;
@@ -2072,8 +2072,9 @@
     const m = M(), mg = early && !r.final ? 0.5 : 0;
     const fe = fillEval(r, mg) || { dent: null, fill: null, faces: 0, surf: null, surfN: 0 };
     // ตัดสินด้วยกรอบพิกัด (ครอบคลุมขนาด ยาว/กว้าง/หนา และรอยเว้า ในทุกภาพ)
-    const bad = fe.dent != null ? (fe.dent > 0 ? ['F'] : [])
-      : ['L', 'W', 'T'].filter((k) => r[k] != null && !inTol(r[k], { n: m[k].n, p: m[k].p + mg, m: m[k].m + mg }));   // สำรอง: ไม่มีข้อมูลขอบ
+    // ขนาด ยาว/กว้าง/หนา วัดที่จุดยาวสุดเหมือนเวอร์เนีย + กรอบพิกัด (ขอบเกิน / รอยเว้าเกินค่าเผื่อ / มุมมน)
+    const bad = ['L', 'W', 'T'].filter((k) => r[k] != null && !inTol(r[k], { n: m[k].n, p: m[k].p + mg, m: m[k].m + mg }));
+    if (fe.dent != null && fe.dent > 0) bad.push('F');
     if (r.tm === 'manual' && r.T != null && !inTol(r.T, m.T) && !bad.includes('T')) bad.push('T');   // ความหนากรอกเอง (ไม่มีภาพ)
     if (cfg.surfOn && fe.surf != null && fe.surf > cfg.surf) bad.push('S');
     return { bad, fe };
@@ -2550,7 +2551,7 @@
       // จุดที่หลุดกรอบ (ชมพู) + วงรอบจุดที่หลุดมากสุด
       let zo = -Infinity, zi = -Infinity, zw = null;
       for (let i = 0; i < N; i++) {
-        const U = zc[2 * i] * zf, V = zc[2 * i + 1] * zf, a = zOut(U, V, G), b = zIn(U, V, G), d = Math.max(a, b);
+        const U = zc[2 * i] * zf, V = zc[2 * i + 1] * zf, a = zOut(U, V, G), b = zIn(U, V, G) - (cfg.dent || 0), d = Math.max(a, b);
         zo = Math.max(zo, a); zi = Math.max(zi, b);
         if (d > 0) { cv.circle(out, P(cd[2 * i], cd[2 * i + 1]), 2, new cv.Scalar(255, 0, 200, 255), -1, cv.LINE_8, 0); if (!zw || d > zw.d) zw = { d, x: cd[2 * i], y: cd[2 * i + 1] }; }
       }
