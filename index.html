@@ -2489,7 +2489,12 @@
         fillRect(valid, P(px(cx - r) - 3, px(cy - r) - 3), P(px(cx + r) + 3, px(cy + r) + 3), new cv.Scalar(0));
       }
       cv.GaussianBlur(gray, blur, new cv.Size(5, 5), 0, 0, cv.BORDER_DEFAULT);
-      const th = cv.threshold(blur, bw, 0, 255, (DARK_BOARD ? cv.THRESH_BINARY : cv.THRESH_BINARY_INV) + cv.THRESH_OTSU);   // ชิ้นงาน = สีขาวในภาพขาวดำ
+      // หาค่าแบ่งขาว/ดำ (Otsu) จากในช่องพื้นดำเท่านั้น: ถ้ารวมพื้นที่นอกช่องที่ถมดำไว้ ค่าแบ่งจะต่ำผิด
+      // ชิ้นงานเล็ก (เช่น หน้าปลาย) จะถูกมองว่าทั้งช่องเป็นชิ้นงาน → "ไม่พบชิ้นงานที่ชัดเจน"
+      const wroi = blur.roi(new cv.Rect(x0 + 3, y0 + 3, Math.max(1, x1 - x0 - 6), Math.max(1, y1 - y0 - 6))), wtmp = new cv.Mat();
+      const th = cv.threshold(wroi, wtmp, 0, 255, (DARK_BOARD ? cv.THRESH_BINARY : cv.THRESH_BINARY_INV) + cv.THRESH_OTSU);
+      wroi.delete(); wtmp.delete();
+      cv.threshold(blur, bw, th, 255, DARK_BOARD ? cv.THRESH_BINARY : cv.THRESH_BINARY_INV);   // ชิ้นงาน = สีขาวในภาพขาวดำ
       cv.morphologyEx(bw, bw, cv.MORPH_OPEN, k, new cv.Point(-1, -1), 1, cv.BORDER_CONSTANT, cv.morphologyDefaultBorderValue());
       cv.findContours(bw, contours, hier, cv.RETR_EXTERNAL, cv.CHAIN_APPROX_NONE);
       let best = -1, bestA = 0;
