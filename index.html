@@ -636,6 +636,15 @@
     .sup.pln .sv-kpi.y b{color:#b0306c}.sup.pln .sv-kpi.y::after{background:#ec8fba}
     .sup:not(.pln) #svPlanList .pl-t{cursor:default}
     .sup:not(.pln) #svPlanList .pl-t:not(.has){opacity:.55}
+    .carry-b{display:inline-flex;align-items:center;font-style:normal;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:#ede9fe;color:#5b21b6;border:1px solid #c4b5fd;white-space:nowrap}
+    .pk-tile .carry-b{align-self:flex-start;margin:0 0 0 6px;flex:none}.pk-tile.carry{border-color:#c4b5fd;background:#faf8ff}
+    .sv-pi .carry-b{float:right;margin-left:6px}.sv-pi.carry{border-color:#c4b5fd;background:#faf8ff}
+    .pl-carry{grid-column:1/-1;border:1px solid #c4b5fd;background:#faf8ff;border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;gap:7px}
+    .pl-carry h4{margin:0;font-size:14px;color:#5b21b6}.pl-carry h4 span{font-weight:600;color:#7c6bb0;font-size:12px;margin-left:6px}
+    .pl-carry.hide{display:none}.pl-crs{display:flex;flex-direction:column;gap:7px}#svAllB .pl-cr{padding:9px 4px;border-bottom:1px solid #eee}
+    #svCarryS{margin-bottom:12px}
+    .pl-cr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px}.pl-cr b{font-size:14px}.pl-cr span{color:#555}
+    .pl-cx{margin-left:auto;border:1px solid #fca5a5;background:#fff;color:#b42318;border-radius:10px;padding:5px 12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}.pl-cx.arm{background:#b42318;color:#fff;border-color:#b42318}
     .urg-b{display:inline-flex;align-items:center;font-style:normal;font-size:12.5px;font-weight:800;letter-spacing:.5px;padding:3px 11px;border-radius:999px;background:#ffd8b5;color:#7c2d12;border:1px solid #fdba74}
     .pl-t .urg-b{position:absolute;top:10px;left:12px}.pl-t.urg{border-color:#fdba74 !important;background:#fff4ea !important}.pl-t.urg b{margin-top:24px}
     .pk-tile .urg-b{align-self:flex-start;margin-bottom:6px}.pk-tile.urg{border-color:#fdba74;background:#fff8f1;box-shadow:0 0 0 2px #ffe4cc}
@@ -1044,6 +1053,7 @@
       <span class="sv-upd" id="svPSum"></span>
     </div>
     <p class="sv-pmeta" id="svPlanMeta">แตะพาร์ทเพื่อกรอกจำนวนงานที่ต้องการในวันนั้น · ใส่ 0 เพื่อยกเลิกแผน</p>
+    <div class="pl-carry hide" id="svCarryP"></div>
     <div class="sv-plist pl-list" id="svPlanList"></div>
   </section>
   <section class="sv-page" id="svDash">
@@ -1058,7 +1068,7 @@
     </div>
     <div class="sv-kpis" id="svKpis"></div>
     <div class="sv-grid">
-      <div class="sv-card s3"><h3 class="sv-hq">แผนงาน vs ผลจริง <span class="sv-ngn b" id="svPlanN"></span><input class="sv-cf" id="svPlanQ" type="search" placeholder="พิมพ์เลขพาร์ท เช่น 01" autocomplete="off"></h3><div id="svPlanBox"></div></div>
+      <div class="sv-card s3"><h3 class="sv-hq">แผนงาน vs ผลจริง <span class="sv-ngn b" id="svPlanN"></span><input class="sv-cf" id="svPlanQ" type="search" placeholder="พิมพ์เลขพาร์ท เช่น 01" autocomplete="off"></h3><div class="pl-carry hide" id="svCarryS"></div><div id="svPlanBox"></div></div>
       <div class="sv-card sh"><h3 class="sv-hq">แยกตามพาร์ท <span class="sv-ngn b" id="svPartN"></span><input class="sv-cf" id="svPartQ" type="search" placeholder="พิมพ์เลขพาร์ท" autocomplete="off"></h3><div id="svByPart"></div></div>
       <div class="sv-card sh"><h3 class="sv-hq">สาเหตุที่ไม่ผ่าน <span class="sv-ngn" id="svRsN"></span></h3><div id="svReasons"></div></div>
       <div class="sv-card s2"><h3>จำนวนตรวจรายชั่วโมง <span class="sv-lg"><i class="p"></i>ผ่าน <i class="f"></i>ไม่ผ่าน</span></h3><div id="svHours"></div></div>
@@ -1838,7 +1848,7 @@
   // ไม่มีหลังบ้าน (เดโม/ออฟไลน์): บันทึกรอบไว้ในแผนงานในเครื่อง แบบเดียวกับที่เซิร์ฟเวอร์ทำ
   function roundLocal(rec) {
     if (!rec.round || !rec.mid) return;
-    const d = ymd(new Date(rec.t)), p = plansLocal(d).find((x) => x.id === rec.mid); if (!p) return;
+    const d = rec.planDay || ymd(new Date(rec.t)), p = plansLocal(d).find((x) => x.id === rec.mid); if (!p) return;
     const rs = p.rounds || (p.rounds = []);
     let r = rs.find((x) => x.k === rec.round.k);
     if (!r) { r = { k: rec.round.k, no: rs.length + 1, s: rec.round.s, e: rec.t, n: 0 }; rs.push(r); }
@@ -1849,7 +1859,8 @@
   function renderRound() {
     const el = $('roundTag'); if (!el) return;
     const ok = round && round.mid === selId && round.day === today() && !cur.calib;
-    el.innerHTML = ok ? '<b>ตรวจครั้งที่ ' + round.no + '</b> · เริ่ม ' + new Date(round.s).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' น. · ' + esc(shiftOf(Date.now()).name) +
+    const cp = ok ? planFor(opPlan, M()) : null;
+    el.innerHTML = ok ? '<b>ตรวจครั้งที่ ' + round.no + '</b>' + (cp && cp.carry ? ' · <i class="carry-b">งานค้าง · แผน ' + thDay(cp.day) + '</i>' : '') + ' · เริ่ม ' + new Date(round.s).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' น. · ' + esc(shiftOf(Date.now()).name) +
       (SYS.lotOn ? ' · Lot <b>' + esc(round.lot || '–') + '</b><button class="mini" data-a="lot">เปลี่ยน Lot</button>' : '') : masterMode ? '<b>เช็คกล้องด้วยมาสเตอร์</b> · ' + esc(SYS.masterName) : '';
   }
 
@@ -2112,7 +2123,7 @@
     pick.best = true;
     const v2 = (l) => (l || []).map((o) => [o.s, +o.v.toFixed(3)]);
     const log = A.map((a, i) => ({ i: i + 1, t: a.t || Date.now(), v: a.v, Ls: v2(a.Ls), Ws: v2(a.Ws), Ts: v2(a.Ts), dent: a.dent, surf: a.surf, stopAt: a.stopAt || null, reason: a.v === 'F' ? reasonTxt(a) : (a.surfOk && a.surfOk.length ? 'พนักงานยืนยันผิวดี (ภาพที่ ' + a.surfOk.join(', ') + ')' : '') }));
-    const rec = { uid: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), n: lastNo() + 1, t: Date.now(), verdict, model: m.name, mid: m.id,
+    const rec = { uid: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), n: lastNo() + 1, t: Date.now(), verdict, model: m.name, mid: m.id, planDay: (planFor(opPlan, m) || {}).day || today(),
       round: round && round.mid === m.id ? { k: round.k, no: round.no, s: round.s } : null,
       lot: round && round.mid === m.id ? round.lot || '' : '', shift: shiftOf(Date.now()).name, station: cfg.station, user: sess ? sess.name : '',
       L: pick.L, W: pick.W, T: pick.T, L1: pick.L1, L2: pick.L2, tm: pick.tm, swap: pick.swap, Ls: v2(pick.Ls), Ws: v2(pick.Ws), Ts: v2(pick.Ts), log,
@@ -2123,6 +2134,7 @@
     const rc = cur.recheckOf;
     if (rc) {   // พนักงานขอตรวจซ้ำ → ใช้เลขชิ้นเดิม และแทนที่ผลเดิม (ไม่นับเป็นชิ้นใหม่)
       rec.n = rc.n; rec.replaces = rc.uid; rec.replacesT = rc.t; rec.recheck = true;
+      { const o = hist.find((h) => h.uid === rc.uid); if (o && o.planDay) rec.planDay = o.planDay; }   // ตรวจซ้ำ = ยังอยู่ในแผนเดิม
       rec.reason = 'พนักงานขอตรวจซ้ำ (ผลเดิม: ผ่าน)' + (rec.reason ? ' · ' + rec.reason : '');
       const i = hist.findIndex((h) => h.uid === rc.uid);
       if (i >= 0) hist.splice(i, 1, rec); else hist.push(rec);
@@ -2995,17 +3007,17 @@
     $('pkClr').classList.toggle('hide', !q);
     const today = new Date().toDateString();
     const cnt = {}; hist.forEach((h) => { if (new Date(h.t).toDateString() === today) cnt[h.model] = (cnt[h.model] || 0) + 1; });
-    const list = models.filter((m) => !q || pkHay(m).includes(q)).map((m, i) => [m, i]).sort((a, b) => { const r = (m) => { const p = planFor(opPlan, m); return canPick(m) ? (p && p.urgent ? 0 : 1) : p ? 2 : 3; }; return r(a[0]) - r(b[0]) || a[1] - b[1]; }).map((x) => x[0]);
+    const list = models.filter((m) => !q || pkHay(m).includes(q)).map((m, i) => [m, i]).sort((a, b) => { const r = (m) => { const p = planFor(opPlan, m); return canPick(m) ? (p && (p.urgent || p.carry) ? 0 : 1) : p ? 2 : 3; }; return r(a[0]) - r(b[0]) || a[1] - b[1]; }).map((x) => x[0]);
     const np = planReady() ? models.filter((m) => planFor(opPlan, m)).length : 0;
-    $('pkMeta').textContent = (q ? 'พบ ' + list.length + ' พาร์ท จากทั้งหมด ' + models.length : 'ทั้งหมด ' + models.length + ' พาร์ท') + (np ? ' · เลือกได้เฉพาะงานที่เรียกวันนี้ ' + np + ' พาร์ท' : '');
+    $('pkMeta').textContent = (q ? 'พบ ' + list.length + ' พาร์ท จากทั้งหมด ' + models.length : 'ทั้งหมด ' + models.length + ' พาร์ท') + (np ? ' · เลือกได้เฉพาะงานที่เรียกวันนี้และงานค้าง ' + np + ' พาร์ท' : '');
     $('pkGrid').innerHTML = list.length ? list.map((m, i) => {
       const num = (m.name.match(/(\d+)\s*$/) || [null, String(models.indexOf(m) + 1).padStart(2, '0')])[1];
       const dims = m.L.n + ' × ' + m.W.n + ' × ' + m.T.n;
       const ok = canPick(m), jb = jobOf(m);
       const tag = jb.sent ? '<span class="pk-tag sent">✓ ส่งงานแล้ว · ผ่าน ' + jb.pass + '</span>' : !ok ? '<span class="pk-tag none">' + (masterRequired() && planFor(opPlan, m) ? 'รอเช็คมาสเตอร์' : planReady() ? 'ไม่มีในแผนวันนี้' : 'รอแผนงาน') + '</span>' : jb.qty ? '<span class="pk-tag ' + (jb.rem ? 'plan' : 'done') + '">' + (jb.rem ? 'เรียก ' + jb.qty + ' · เหลือ ' + jb.rem : 'ครบ ' + jb.qty + ' · รอส่งงาน') + '</span>' : m.id === selId && pkChosen ? '<span class="pk-tag last">กำลังตรวจ</span>' : '';
-      const urg = !!(jb.p && jb.p.urgent && !jb.sent);
-      return '<button class="pk-tile' + (!ok ? ' off' + (jb.sent ? ' done' : '') : m.id === selId ? ' cur' : '') + (urg && ok ? ' urg' : '') + '" data-id="' + m.id + '"' + (!ok ? ' aria-disabled="true"' : '') + '>' +
-        '<span class="pk-hd"><span class="pk-name">' + hlTxt(m.name, q) + '</span>' + (urg ? '<i class="urg-b">ด่วน</i>' : '') + '</span>' +
+      const urg = !!(jb.p && jb.p.urgent && !jb.sent), cry = !!(jb.p && jb.p.carry && !jb.sent);
+      return '<button class="pk-tile' + (!ok ? ' off' + (jb.sent ? ' done' : '') : m.id === selId ? ' cur' : '') + (urg && ok ? ' urg' : '') + (cry && ok && !urg ? ' carry' : '') + '" data-id="' + m.id + '"' + (!ok ? ' aria-disabled="true"' : '') + '>' +
+        '<span class="pk-hd"><span class="pk-name">' + hlTxt(m.name, q) + '</span>' + (urg ? '<i class="urg-b">ด่วน</i>' : '') + (cry ? '<i class="carry-b">งานค้าง · ' + thDay(jb.p.day) + '</i>' : '') + '</span>' +
         '<span class="pk-dim">' + hlTxt(dims, q) + '</span><span class="pk-tol">L +' + m.L.p + '/−' + m.L.m + ' · W +' + m.W.p + '/−' + m.W.m + ' · T +' + m.T.p + '/−' + m.T.m + '</span>' + tag + '</button>';
     }).join('') : '<div class="pk-empty">ไม่พบพาร์ทที่ค้นหา “' + esc($('pkQ').value.trim()) + '”</div>';
     let note = '';
@@ -3187,7 +3199,7 @@
   function localRows(day) {
     return hist.filter((h) => ymd(new Date(h.t)) === day).map((h) => ({ day, time: hms(new Date(h.t)), n: h.n, model: h.model, pass: h.verdict === 'pass',
       L: h.L, W: h.W, T: h.T, reason: h.reason || '', attempts: h.attempts || 1, op: h.by === 'operator', user: h.user || '', station: h.station || '',
-      dent: h.dent, surf: h.surf, uid: h.uid, img: h.img ? 'local:' + h.uid : '', lot: h.lot || '', shift: h.shift || '' }));
+      dent: h.dent, surf: h.surf, uid: h.uid, img: h.img ? 'local:' + h.uid : '', lot: h.lot || '', shift: h.shift || '', planDay: h.planDay || '' }));
   }
   // ไม่มีหลังบ้าน (หรือเดโม): ข้อมูลจากเครื่องนี้ (+ ข้อมูลจำลองของเดโม)
   const offRows = (day) => (window.QC_DEMO_DASH ? window.QC_DEMO_DASH(day).map((r) => Object.assign({ day }, r)) : []).concat(localRows(day));
@@ -3195,19 +3207,47 @@
 
   // ----- แผนงาน (เก็บในเครื่องเมื่อไม่มีหลังบ้าน) -----
   const plansLocal = (day) => Object.values((store.get('plans', {})[day]) || {}).filter((p) => p.qty > 0);
-  function planLocalSet(day, p) { const all = store.get('plans', {}); const d = all[day] || (all[day] = {}); if (p.qty > 0) d[p.id] = p; else delete d[p.id]; store.set('plans', all); }
+  function planLocalSet(day, p) {
+    const all = store.get('plans', {}), d = all[day] || (all[day] = {}), c = Object.assign({}, p);
+    ['day', 'carry', 'pass'].forEach((k) => delete c[k]);
+    if (c.qty > 0) d[c.id] = c; else delete d[c.id];
+    store.set('plans', all);
+  }
+  // ----- งานค้าง: แผนของวันก่อนหน้าที่ยังไม่กดส่งงาน (ตรวจไปบางส่วน หรือยังไม่เคยตรวจ) แสดงต่อทุกวัน จนกว่าจะส่งงานหรือ Planner ยกเลิก
+  //  ยอดผ่านของแผน = ชิ้นที่ตรวจภายใต้แผนนั้น (คอลัมน์ วันที่แผน) ไม่ใช่ยอดของวันที่ตรวจ · ข้อมูลเก่าที่ไม่มีวันที่แผน = วันที่ตรวจ
+  const TH_M = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+  const thDay = (d) => d ? +d.slice(8, 10) + ' ' + TH_M[+d.slice(5, 7) - 1] : '';
+  function localPlanPass(p) {
+    let n = 0;
+    for (let d = p.day; d && d <= today(); d = addDay(d, 1)) offRows(d).forEach((r) => { if (r.model === p.model && r.pass && (r.planDay || r.day) === p.day) n++; });
+    return n;
+  }
+  function plansLocalFull(day) {
+    const all = store.get('plans', {}), carry = [];
+    Object.keys(all).filter((d) => d < day).sort().forEach((d) => plansLocal(d).forEach((p) => { if (!p.sub && !p.cancel) carry.push(Object.assign({}, p, { day: d, carry: true })); }));
+    return plansLocal(day).map((p) => Object.assign({}, p, { day })).concat(carry).map((p) => Object.assign(p, { pass: localPlanPass(p) }));
+  }
   function fetchPlan(day) {
-    if (hasBackend() && sessOk()) return api('plan', { day, token: sess.token }).then((r) => ({ day, plans: r.plans || [], counts: r.counts || {}, live: true }));
-    return Promise.resolve({ day, plans: plansLocal(day), counts: countRows(offRows(day)), live: false });
+    if (hasBackend() && sessOk()) return api('plan', { day, token: sess.token }).then((r) => ({ day, plans: (r.plans || []).map((p) => Object.assign({ day }, p)), counts: r.counts || {}, live: true }));
+    return Promise.resolve({ day, plans: plansLocalFull(day), counts: countRows(offRows(day)), live: false });
   }
   function savePlanItem(day, m, qty, urgent) {
     const item = { id: m.id, model: m.name, name: m.name, qty, urgent: !!urgent };
     if (hasBackend()) return api('savePlan', { day, item, token: sess.token }).then((r) => { if (!r || !r.ok) throw new Error((r && r.msg) || 'บันทึกไม่สำเร็จ'); });
     const old = plansLocal(day).find((p) => p.id === m.id);
+    // ใส่ 0 กับแผนวันก่อน / แผนที่เริ่มตรวจแล้ว = ยกเลิก (เก็บประวัติไว้) · แผนใหม่ที่ยังไม่เริ่ม = ลบทิ้ง
+    if (!qty && old && (day < today() || (old.rounds || []).length)) { planLocalSet(day, Object.assign(old, { cancel: true, cancelBy: sess ? sess.name : '' })); return Promise.resolve(); }
     const reopen = old && old.sub && qty > old.qty ? { sub: false, subBy: '', subAt: '', note: 'เปิดใหม่ (เพิ่มจาก ' + old.qty + ')' } : {};
-    planLocalSet(day, Object.assign(old || {}, { id: m.id, model: m.name, qty, urgent: !!urgent, by: sess ? sess.name : '' }, reopen)); return Promise.resolve();
+    planLocalSet(day, Object.assign(old || {}, { id: m.id, model: m.name, qty, urgent: !!urgent, by: sess ? sess.name : '', cancel: false }, reopen)); return Promise.resolve();
   }
-  const planFor = (P, m) => P && (P.plans.find((p) => p.id === m.id) || P.plans.find((p) => p.model === m.name));
+  // แผนที่ Operator ทำอยู่ของพาร์ทนี้: งานค้างเก่าสุดก่อน (ส่งงาน/ยกเลิกแล้ว จึงถึงแผนถัดไป) · ไม่มีงานเปิด = แผนของวันนั้น
+  const planMatch = (P, m) => P ? P.plans.filter((p) => p.id === m.id || p.model === m.name) : [];
+  const planFor = (P, m) => {
+    const ms = planMatch(P, m); if (!ms.length) return null;
+    const open = ms.filter((p) => !p.sub && !p.cancel).sort((a, b) => a.day < b.day ? -1 : a.day > b.day ? 1 : 0);
+    return open[0] || ms.find((p) => p.day === P.day && !p.cancel) || null;
+  };
+  const planOfDay = (P, m) => planMatch(P, m).find((p) => p.day === P.day && !p.carry) || null;   // Planner: แผนของวันที่เลือก
 
   // =============== Operator: งานที่เรียก / ผ่าน / คงเหลือ / ส่งงาน ===============
   let opPlan = null, jArm = 0;
@@ -3220,12 +3260,15 @@
   // Operator เลือกได้เฉพาะพาร์ทที่ Planner เรียกในวันนี้
   const planReady = () => !!(opPlan && opPlan.day === today());
   //  ส่งงานแล้ว = ปิดงาน เข้าตรวจอีกไม่ได้ (ก่อนส่งตรวจเกินจำนวนเรียกได้) · Planner เพิ่มจำนวนเรียก = เปิดงานใหม่
-  const canPick = (m) => { const p = planReady() && planFor(opPlan, m); return !!p && !p.sub && !masterRequired(); };
+  const canPick = (m) => { const p = planReady() && planFor(opPlan, m); return !!p && !p.sub && !p.cancel && !masterRequired(); };
   function jobOf(m) {
     const p = planFor(opPlan, m), qty = p ? p.qty : 0, d = today();
-    let pass = ((opPlan && opPlan.counts[m.name]) || {}).pass || 0;
-    if (opPlan && opPlan.live) pass += queue.filter((r) => r.model === m.name && ymd(new Date(r.t)) === d).reduce((s, r) => s + (r.verdict === 'pass' ? 1 : 0) - (r.replaces ? 1 : 0), 0);   // ยังไม่ขึ้นชีต (ตรวจซ้ำตามคำขอ = แทนที่ชิ้นที่ผ่านเดิม)
-    else pass = countRows(offRows(d))[m.name] ? countRows(offRows(d))[m.name].pass : 0;
+    const adj = (r) => (r.verdict === 'pass' ? 1 : 0) - (r.replaces ? 1 : 0);   // ยังไม่ขึ้นชีต (ตรวจซ้ำตามคำขอ = แทนที่ชิ้นที่ผ่านเดิม)
+    let pass;
+    if (p && opPlan && opPlan.live) pass = (p.pass || 0) + queue.filter((r) => r.model === m.name && (r.planDay || ymd(new Date(r.t))) === p.day).reduce((s, r) => s + adj(r), 0);
+    else if (p) pass = localPlanPass(p);
+    else if (opPlan && opPlan.live) pass = (((opPlan.counts || {})[m.name]) || {}).pass || 0;
+    else pass = (countRows(offRows(d))[m.name] || {}).pass || 0;
     return { p, qty, pass, rem: Math.max(0, qty - pass), sent: !!(p && p.sub) };
   }
   function renderJob() {
@@ -3250,9 +3293,9 @@
     if (opPlan && opPlan.live && queue.some((r) => r.model === m.name)) { syncNow(); toast('กำลังส่งผลตรวจที่ค้างขึ้นชีต รอสักครู่แล้วกดใหม่'); renderJob(); return; }
     const b = $('jSend'); b.textContent = 'กำลังส่ง…';
     const ok = () => { beep('pass'); toast('ส่งงาน ' + m.name + ' เรียบร้อย · ผ่าน ' + j.pass + ' / ' + j.qty + ' ชิ้น'); refreshJob().then(() => { try { if (liveOn()) stopLive(); } catch (e) {} showPicker(true); }); };
-    if (opPlan && opPlan.live) api('submitJob', { day: today(), id: j.p.id, token: sess.token }).then((r) => { if (!r || !r.ok) throw new Error((r && r.msg) || 'ส่งไม่สำเร็จ'); ok(); })
+    if (opPlan && opPlan.live) api('submitJob', { day: j.p.day || today(), id: j.p.id, token: sess.token }).then((r) => { if (!r || !r.ok) throw new Error((r && r.msg) || 'ส่งไม่สำเร็จ'); ok(); })
       .catch((er) => { toast('ส่งงานไม่สำเร็จ: ' + (er && er.message || er)); renderJob(); });
-    else { planLocalSet(today(), Object.assign({}, j.p, { sub: true, subBy: sess ? sess.name : '', subAt: hms(new Date()).slice(0, 5) })); ok(); }
+    else { planLocalSet(j.p.day || today(), Object.assign({}, j.p, { sub: true, subBy: sess ? sess.name : '', subAt: hms(new Date()).slice(0, 5) })); ok(); }
   };
 
   // =============== หน้า Supervisor / Planner ===============
@@ -3310,7 +3353,7 @@
     if (hasBackend()) {
       api('dashboard', { day, token: sess && sess.token }).then((r) => fin(r.rows || [], r.plans || [], 'จาก Google Sheet', null, { masters: r.masters || [] }))
         .catch((er) => { const m = String(er && er.message || er); if (/SESSION/.test(m)) { doLogout('หมดเวลาเข้าระบบ กรุณาเข้าใหม่', mgrMode); } fin(null, null, '', m); });
-    } else setTimeout(() => fin(offRows(day), plansLocal(day), window.QC_DEMO_DASH ? 'ข้อมูลจำลอง (เดโม) + ผลตรวจในเครื่องนี้' : 'ข้อมูลในเครื่องนี้ (ยังไม่ได้เชื่อม Google Sheet)'), 350);
+    } else setTimeout(() => fin(offRows(day), plansLocalFull(day), window.QC_DEMO_DASH ? 'ข้อมูลจำลอง (เดโม) + ผลตรวจในเครื่องนี้' : 'ข้อมูลในเครื่องนี้ (ยังไม่ได้เชื่อม Google Sheet)'), 350);
   }
   // การ์ดเช็คมาสเตอร์
   function svRenderAux(x) {
@@ -3373,9 +3416,11 @@
   $('svNgQ').oninput = () => svRenderNg();
   $('svMstQ').oninput = () => svApply();
   // ----- การ์ดแบบย่อ: แสดงไม่เกิน N รายการ + ปุ่ม "ดูทั้งหมด" เปิดป็อปอัพ -----
-  const SV_LIM = { plan: 5, part: 5, reason: 5, user: 5, mst: 3, ng: 4, rec: 10 };
+  const SV_LIM = { carryP: 3, carryS: 3, plan: 5, part: 5, reason: 5, user: 5, mst: 3, ng: 4, rec: 10 };
   const SV_POP_MAX = 500;   // ป็อปอัพแสดงสูงสุด 500 รายการ (วันละหลายพันชิ้น) · ค้นหาเพื่อหาชิ้นที่ต้องการ
   const SV_KIND = {
+    carryP: { t: 'งานค้างจากวันก่อน', box: 'svCarryP', unit: 'แผน', open: '<div class="pl-crs">', close: '</div>' },
+    carryS: { t: 'งานค้างจากวันก่อน', box: 'svCarryS', unit: 'แผน', open: '<div class="pl-crs">', close: '</div>' },
     plan: { t: 'แผนงาน vs ผลจริง', box: 'svPlanBox', q: 'svPlanQ', n: 'svPlanN', unit: 'พาร์ท', open: '<div class="sv-pbox">', close: '</div>' },
     part: { t: 'แยกตามพาร์ท', box: 'svByPart', q: 'svPartQ', n: 'svPartN', unit: 'พาร์ท', head: '<div class="sv-prow h"><span>พาร์ท</span><span></span><span class="n">ผ่าน</span><span class="n">ไม่ผ่าน</span><span class="n">Yield</span></div>' },
     reason: { t: 'สาเหตุที่ไม่ผ่าน', box: 'svReasons', n: 'svRsN', unit: 'สาเหตุ', foot: '<div class="sv-src">1 ชิ้นอาจมีมากกว่า 1 สาเหตุ</div>' },
@@ -3398,12 +3443,26 @@
     else if (items.length > lim && q) h += '<button class="sv-more" data-all="' + kind + '"><span>ดูทั้งหมด (' + items.length + ') ›</span></button>';
     $(K.box).innerHTML = h;
   }
+  // งานค้าง: แสดงสูงสุด 3 แผน · เกินกว่านั้นเป็น "+N แผนอื่น ๆ" กดแล้วเปิดป็อปอัพดูทั้งหมด
+  function carryRow(p, canCancel) {
+    const ps = p.pass || 0;
+    return { q: p.model + ' ' + p.day, html: '<div class="pl-cr"><i class="carry-b">แผน ' + thDay(p.day) + '</i><b>' + esc(p.model) + '</b><span>เรียก ' + p.qty + ' · ผ่าน ' + ps + ' · คงเหลือ ' + Math.max(0, p.qty - ps) + (ps ? '' : ' · ยังไม่เข้าตรวจ') + '</span>' +
+      (canCancel ? '<button class="pl-cx" data-cday="' + p.day + '" data-cid="' + esc(p.id) + '" data-cname="' + esc(p.model) + '">ยกเลิกงานค้าง</button>' : '') + '</div>' };
+  }
+  function carryBox(kind, carry, canCancel) {
+    const box = $(SV_KIND[kind].box);
+    box.classList.toggle('hide', !carry.length);
+    if (!carry.length) { box.innerHTML = ''; svLists[kind] = { items: [] }; return; }
+    svList(kind, carry.map((p) => carryRow(p, canCancel)), '');
+    box.insertAdjacentHTML('afterbegin', '<h4>งานค้างจากวันก่อน<span>' + carry.length + ' แผน · ยังไม่กดส่งงาน แสดงต่อจนกว่าจะส่งงานหรือยกเลิก</span></h4>');
+    if ($('svAllDlg').classList.contains('on') && svAllKind === kind) svAllRender();
+  }
   let svAllKind = '';
   function svAllRender() {
     const K = SV_KIND[svAllKind], L = svLists[svAllKind] || { items: [] }, q = normQ($('svAllQ').value);
     const hit = q ? L.items.filter((x) => normQ(x.q).includes(q)) : L.items;
     const cut = hit.length > SV_POP_MAX;
-    $('svAllM').textContent = (q ? 'พบ ' + hit.length + ' จาก ' : 'ทั้งหมด ') + L.items.length + ' ' + K.unit + ($('svShift').value ? ' · ' + $('svShift').value : '') + ' · ' + ($('svDay').value || today()) +
+    $('svAllM').textContent = /^carry/.test(svAllKind) ? (q ? 'พบ ' + hit.length + ' จาก ' : 'ทั้งหมด ') + L.items.length + ' แผน · ยังไม่กดส่งงาน แสดงต่อจนกว่าจะส่งงานหรือยกเลิก' : (q ? 'พบ ' + hit.length + ' จาก ' : 'ทั้งหมด ') + L.items.length + ' ' + K.unit + ($('svShift').value ? ' · ' + $('svShift').value : '') + ' · ' + ($('svDay').value || today()) +
       (cut ? ' · แสดง ' + SV_POP_MAX + ' รายการล่าสุด (พิมพ์ค้นหาเพื่อหาชิ้นที่ต้องการ หรือดาวน์โหลด CSV เพื่อดูครบ)' : '');
     $('svAllB').innerHTML = hit.length ? (K.head || '') + (K.open || '') + hit.slice(0, SV_POP_MAX).map((x) => x.html).join('') + (K.close || '') + (K.foot || '') : '<div class="sv-empty">ไม่พบรายการ</div>';
   }
@@ -3439,10 +3498,11 @@
     const empty = '<div class="sv-empty">ยังไม่มีข้อมูลการตรวจของวันนี้</div>';
     const cnt = countRows(rows), cntDay = countRows(allRows || rows);   // แผนงานนับทั้งวันเสมอ
     // แผน vs ผลจริง
-    plans = (plans || []).slice().sort((a, b) => (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0) || a.model.localeCompare(b.model, 'th', { numeric: true }));
+    carryBox('carryS', (plans || []).filter((p) => p.carry && !p.sub && !p.cancel).sort((a, b) => a.day < b.day ? -1 : a.day > b.day ? 1 : 0), false);
+    plans = (plans || []).filter((p) => !p.cancel && !p.carry).sort((a, b) => (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0) || (b.carry ? 1 : 0) - (a.carry ? 1 : 0) || a.model.localeCompare(b.model, 'th', { numeric: true }));
     svList('plan', plans.map((p) => {
-      const ps = (cntDay[p.model] || {}).pass || 0, rem = Math.max(0, p.qty - ps), done = rem === 0;
-      return { q: p.model + (p.urgent ? ' ด่วน' : ''), html: '<div class="sv-pi' + (p.urgent ? ' urg' : '') + '">' + (p.urgent ? '<i class="urg-b">ด่วน</i>' : '') + '<b>' + esc(p.model) + '</b><div class="nums"><span>เรียก <b>' + p.qty + '</b></span><span>ผ่าน <b>' + ps + '</b></span><span>คงเหลือ <b>' + rem + '</b></span></div>' +
+      const ps = p.pass != null ? p.pass : (cntDay[p.model] || {}).pass || 0, rem = Math.max(0, p.qty - ps), done = rem === 0;
+      return { q: p.model + (p.urgent ? ' ด่วน' : '') + (p.carry ? ' งานค้าง' : ''), html: '<div class="sv-pi' + (p.urgent ? ' urg' : p.carry ? ' carry' : '') + '">' + (p.urgent ? '<i class="urg-b">ด่วน</i>' : '') + (p.carry ? '<i class="carry-b">งานค้าง · ' + thDay(p.day) + '</i>' : '') + '<b>' + esc(p.model) + '</b><div class="nums"><span>เรียก <b>' + p.qty + '</b></span><span>ผ่าน <b>' + ps + '</b></span><span>คงเหลือ <b>' + rem + '</b></span></div>' +
         '<div class="pr"><i class="' + (done ? 'ok' : '') + '" style="width:' + Math.min(100, ps / p.qty * 100) + '%"></i></div>' +
         '<div class="pst ' + (p.sub ? 'sent' : done ? 'ok' : '') + '">' + (p.sub ? '✓ ส่งงานแล้ว' + (p.subBy ? ' · ' + esc(p.subBy) : '') + (p.subAt ? ' ' + esc(p.subAt) : '') : done ? 'ครบแล้ว · รอ Operator ส่งงาน' : 'กำลังตรวจ · ' + Math.round(ps / p.qty * 100) + '%') + '</div></div>' };
     }), '<div class="sv-empty">ยังไม่มีแผนงานของวันนี้ (Planner เป็นผู้กรอก)</div>');
@@ -3536,14 +3596,16 @@
   function svPlanRender() {
     if (!svPlan) return;
     const q = $('svPQ').value.trim().toLowerCase().replace(/\s+/g, '');
-    const rk = (m) => { const p = planFor(svPlan, m); return p && p.urgent ? 0 : p ? 1 : 2; };
+    const rk = (m) => { const p = planOfDay(svPlan, m); return p && p.urgent ? 0 : p ? 1 : 2; };
     const list = models.filter((m) => !q || pkHay(m).includes(q)).map((m, i) => [m, i]).sort((a, b) => rk(a[0]) - rk(b[0]) || a[1] - b[1]).map((x) => x[0]);
-    const tot = svPlan.plans.reduce((a, p) => a + p.qty, 0), nu = svPlan.plans.filter((p) => p.urgent).length;
+    const own = svPlan.plans.filter((p) => !p.carry && !p.cancel), carry = svPlan.plans.filter((p) => p.carry && !p.sub && !p.cancel).sort((a, b) => a.day < b.day ? -1 : a.day > b.day ? 1 : 0);
+    const tot = own.reduce((a, p) => a + p.qty, 0), nu = own.filter((p) => p.urgent).length;
     $('svPSum').innerHTML = svPlan.day === today() ? 'วันนี้' : svPlan.day;
-    $('svPSum').innerHTML += ' · เรียกงาน <b>' + svPlan.plans.length + '</b> พาร์ท รวม <b>' + tot.toLocaleString() + '</b> ชิ้น' + (nu ? ' · <span class="urg-b">ด่วน ' + nu + '</span>' : '');
+    $('svPSum').innerHTML += ' · เรียกงาน <b>' + own.length + '</b> พาร์ท รวม <b>' + tot.toLocaleString() + '</b> ชิ้น' + (nu ? ' · <span class="urg-b">ด่วน ' + nu + '</span>' : '') + (carry.length ? ' · <span class="carry-b">งานค้าง ' + carry.length + '</span>' : '');
+    carryBox('carryP', carry, mgrMode === 'pln');
     $('svPlanList').innerHTML = list.map((m) => {
-      const p = planFor(svPlan, m), ps = ((svPlan.counts || {})[m.name] || {}).pass || 0;
-      return '<button class="pl-t' + (p ? ' has' : '') + (p && p.urgent ? ' urg' : '') + '" data-id="' + esc(m.id) + '"><span class="pl-hd"><b>' + esc(m.name) + '</b>' + (p && p.urgent ? '<i class="urg-b">ด่วน</i>' : '') + (p && p.sub ? '<em>✓ ส่งแล้ว</em>' : '') + '</span><span class="d">' + m.L.n + ' × ' + m.W.n + ' × ' + m.T.n + '</span>' +
+      const p = planOfDay(svPlan, m), ps = p && p.pass != null ? p.pass : ((svPlan.counts || {})[m.name] || {}).pass || 0;
+      return '<button class="pl-t' + (p ? ' has' : '') + (p && p.urgent ? ' urg' : '') + '" data-id="' + esc(m.id) + '"><span class="pl-hd"><b>' + esc(m.name) + '</b>' + (p && p.urgent ? '<i class="urg-b">ด่วน</i>' : '') + (p && p.sub ? '<em>✓ ส่งแล้ว</em>' : p && p.cancel ? '<em>ยกเลิกแล้ว</em>' : '') + '</span><span class="d">' + m.L.n + ' × ' + m.W.n + ' × ' + m.T.n + '</span>' +
         (p ? '<span class="q">' + p.qty.toLocaleString() + '<small>ชิ้น</small></span><div class="pr"><i style="width:' + Math.min(100, ps / p.qty * 100) + '%"></i></div><span class="s">ผ่านแล้ว ' + ps + ' · คงเหลือ ' + Math.max(0, p.qty - ps) + '</span>'
           : '<span class="q none">+ แตะเพื่อกรอกจำนวน</span>') + '</button>';
     }).join('') || '<div class="sv-empty">ไม่พบพาร์ทที่ค้นหา</div>';
@@ -3552,15 +3614,27 @@
   $('svPToday').onclick = () => { $('svPDay').value = today(); svPlanLoad(); };
   $('svPTmr').onclick = () => { $('svPDay').value = addDay(today(), 1); svPlanLoad(); };
   $('svPQ').addEventListener('input', svPlanRender);
+  let cxArm = null;
+  document.addEventListener('click', (e) => {
+    const cx = e.target.closest('.pl-cx');
+    if (cx) {   // ยกเลิกงานค้าง (แตะ 2 ครั้งเพื่อยืนยัน)
+      if (cxArm !== cx) { cxArm = cx; cx.classList.add('arm'); cx.textContent = 'แตะอีกครั้งเพื่อยืนยัน'; beep('step'); setTimeout(() => { if (cxArm === cx) { cxArm = null; cx.classList.remove('arm'); cx.textContent = 'ยกเลิกงานค้าง'; } }, 3000); return; }
+      cxArm = null; cx.disabled = true; cx.textContent = 'กำลังยกเลิก…';
+      savePlanItem(cx.dataset.cday, { id: cx.dataset.cid, name: cx.dataset.cname }, 0, false)
+        .then(() => { toast('ยกเลิกงานค้าง ' + cx.dataset.cname + ' (แผน ' + thDay(cx.dataset.cday) + ') แล้ว'); svPlanLoad(); })
+        .catch((er) => { toast('ยกเลิกไม่สำเร็จ: ' + (er && er.message || er)); svPlanRender(); });
+      return;
+    }
+  });
   $('svPlanList').onclick = (e) => {
     const b = e.target.closest('.pl-t'); if (!b) return;
     if (mgrMode === 'sup') { toast('Supervisor ดูแผนงานได้อย่างเดียว · การเรียกงาน / แก้ไขทำที่ Planner'); return; }
     qModel = models.find((m) => m.id === b.dataset.id); if (!qModel) return;
-    const p = planFor(svPlan, qModel), ps = ((svPlan.counts || {})[qModel.name] || {}).pass || 0;
+    const p = planOfDay(svPlan, qModel), ps = p && p.pass != null ? p.pass : ((svPlan.counts || {})[qModel.name] || {}).pass || 0;
     $('qDay').textContent = 'แผนงานวันที่ ' + svPlan.day; $('qName').textContent = qModel.name;
     $('qDims').textContent = qModel.L.n + ' × ' + qModel.W.n + ' × ' + qModel.T.n + ' mm';
     $('qQty').value = p ? p.qty : ''; $('qErr').textContent = ''; $('qUrg').checked = !!(p && p.urgent);
-    $('qInfo').textContent = p ? 'ผ่านแล้ว ' + ps + ' ชิ้น' + (p.sub ? ' · ส่งงานแล้ว (ถ้าเพิ่มจำนวน Operator จะตรวจต่อได้)' : '') + (p.by ? ' · กรอกโดย ' + p.by : '') : 'ยังไม่มีแผนของพาร์ทนี้';
+    $('qInfo').textContent = p && p.cancel ? 'แผนนี้ถูกยกเลิกแล้ว · ใส่จำนวนเพื่อเปิดงานอีกครั้ง' : p ? 'ผ่านแล้ว ' + ps + ' ชิ้น' + (p.sub ? ' · ส่งงานแล้ว (ถ้าเพิ่มจำนวน Operator จะตรวจต่อได้)' : '') + (p.by ? ' · กรอกโดย ' + p.by : '') : 'ยังไม่มีแผนของพาร์ทนี้';
     $('svQtyDlg').classList.add('on'); setTimeout(() => $('qQty').focus(), 80);
   };
   document.querySelectorAll('#svQtyDlg .q-pm, #svQtyDlg .q-chips button').forEach((b) => b.onclick = () => {
