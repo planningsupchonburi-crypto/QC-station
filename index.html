@@ -636,6 +636,11 @@
     .sup.pln .sv-kpi.y b{color:#b0306c}.sup.pln .sv-kpi.y::after{background:#ec8fba}
     .sup:not(.pln) #svPlanList .pl-t{cursor:default}
     .sup:not(.pln) #svPlanList .pl-t:not(.has){opacity:.55}
+    .pk-next{display:inline-flex;align-items:center;margin-top:6px;font-size:12.5px;font-weight:800;color:#5b21b6;background:#ede9fe;border:1px solid #c4b5fd;border-radius:999px;padding:3px 10px;cursor:pointer}
+    #opPlanDlg{z-index:70}.opp{width:min(460px,94%)}.opp-list{display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow:auto}
+    .opp-i{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:12px 14px;border-radius:16px;border:2px solid var(--line,#e5e7eb);background:#fff;font:inherit;cursor:pointer}
+    .opp-i.on{border-color:#7c3aed;background:#faf8ff}.opp-i .h{width:100%;display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-weight:800;font-size:15px}
+    .opp-i .s{font-size:13px;color:#555}.opp-i .cur{margin-left:auto;font-size:12px;color:#7c3aed;font-weight:800}.opp-i .td{font-style:normal;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:#f2f4f7;color:#344054}
     .carry-b{display:inline-flex;align-items:center;font-style:normal;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:#ede9fe;color:#5b21b6;border:1px solid #c4b5fd;white-space:nowrap}
     .pk-tile .carry-b{align-self:flex-start;margin:0 0 0 6px;flex:none}.pk-tile.carry{border-color:#c4b5fd;background:#faf8ff}
     .sv-pi .carry-b{float:right;margin-left:6px}.sv-pi.carry{border-color:#c4b5fd;background:#faf8ff}
@@ -651,6 +656,10 @@
     .sv-pi .urg-b{float:right}.sv-pi.urg{border-color:#fdba74;background:#fff7ed}
     .model.urg::after{content:'ด่วน';margin-left:8px;font-size:12.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:#ffd8b5;color:#7c2d12;border:1px solid #fdba74}
     .q-urg{display:flex;align-items:center;gap:10px;margin:12px 0 4px;padding:10px 12px;border-radius:14px;border:2px solid #fdba74;background:#fff4ea;font-weight:700;color:#7c2d12;cursor:pointer}
+    .q-carry{margin:10px 0 2px;padding:10px 12px;border-radius:14px;border:2px solid #c4b5fd;background:#faf8ff;color:#3b2a7a;font-size:13.5px}.q-carry.hide{display:none}
+    .q-carry .t{display:block;margin-bottom:4px;color:#5b21b6}.q-carry .ls{margin:0 0 6px;color:#555;font-size:12.5px}
+    .q-carry label{display:flex;gap:9px;align-items:flex-start;padding:7px 4px;cursor:pointer;font-weight:700;border-top:1px dashed #ddd6fe}
+    .q-carry label small{display:block;font-weight:400;color:#555;font-size:12.5px}.q-carry input{width:20px;height:20px;accent-color:#7c3aed;margin-top:2px;flex:none}
     .q-urg input{width:22px;height:22px;accent-color:#f59e5b}.q-urg small{display:block;font-weight:400;color:#7c2d12;font-size:12.5px}
     .sup.pln #svSet{display:none}
     .lg-role.r-pln .lr-i{background:linear-gradient(135deg,#f9bdd7,#e2689f)}
@@ -927,6 +936,495 @@
 #svOut.arm::after{content:'แตะอีกครั้งเพื่อออกจากระบบ';position:absolute;top:calc(100% + 10px);right:0;z-index:60;font-weight:700;font-size:14px;white-space:nowrap;padding:8px 14px;border-radius:12px;background:#dc2626;color:#fff;box-shadow:0 10px 24px -8px rgba(220,38,38,.7)}
 .sv-shift{font-size:17px;font-weight:700;min-width:0;padding:0 14px}
 .sv-date input{font-size:17px;font-weight:600}
+
+/* ===== PO Kanban (เฟส 2) ===== */
+.po-t{gap:3px}
+.po-t .po-st{margin:2px 0 4px}
+.po-st{display:inline-block;font-style:normal;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:#eef1f5;color:#475467;white-space:nowrap}
+.po-st.s-go{background:#e0f2fe;color:#026aa2}.po-st.s-run{background:#ede9fe;color:#5b21b6}.po-st.s-wait{background:#f2f4f7;color:#667085}
+.po-st.s-ok,.po-st.s-ok2{background:#dcfae6;color:#067647}.po-st.s-bad{background:#fee4e2;color:#b42318}.po-st.s-hold{background:#fef0c7;color:#93370d}
+.po-st.s-x{background:#f2f4f7;color:#98a2b3;text-decoration:line-through}.po-st.s-q{background:#f2f4f7;color:#667085}.po-st.s-chk{background:#fff4e5;color:#b54708}
+.po-no{font-size:13.5px;color:#475467}.po-no b{font-family:var(--mono);color:#1f2a44}
+.po-nums{display:flex;gap:10px;font-size:12.5px;color:#667085;margin-top:2px}.po-nums b{font-family:var(--mono);font-size:15px;color:#1f2a44}
+.po-bar{display:block;width:100%;height:6px;border-radius:9px;background:#eef1f5;overflow:hidden;margin:6px 0 2px}.po-bar i{display:block;height:100%;background:linear-gradient(90deg,#34d399,#059669);border-radius:9px}
+.po-wait{font-size:13px;color:#475467}.po-wait b{font-family:var(--mono);font-size:20px;color:#5b21b6;margin-left:4px}
+.po-wait.z b{color:#98a2b3}
+.po-dl{font-size:12px;color:#667085}.po-dl.warn{color:#b42318;font-weight:800}
+.po-t.warn{border-color:#fda29b;box-shadow:0 0 0 2px #fee4e2}
+.po-t.hot{border-color:#a78bfa}
+.po-t.flash{animation:poFl 1s 3}
+@keyframes poFl{50%{box-shadow:0 0 0 6px #c4b5fd}}
+.pk-tile.po-t.off{opacity:.6;filter:none;cursor:pointer}
+.po-mode{margin-left:10px;border:1px solid #c4b5fd;background:#f5f3ff;color:#5b21b6;border-radius:999px;padding:4px 12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+#poDlg{z-index:80}#poAsk{z-index:82}
+.po-dlg{width:min(760px,96%);max-height:92vh;display:flex;flex-direction:column}
+.po-list{display:flex;flex-direction:column;gap:10px;overflow:auto;min-height:0;padding-right:2px}
+.po-r{border:2px solid #eaecf0;border-radius:16px;padding:12px 14px;background:#fff}
+.po-r.head{border-color:#a78bfa;background:#faf8ff}
+.po-r.s-ok,.po-r.s-x,.po-r.s-bad{opacity:.72;background:#fafafa}
+.po-r .h{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:15px}.po-r .h b{font-family:var(--mono)}
+.po-r .h .dl{margin-left:auto;font-size:12.5px;color:#667085}.po-r .h .dl.warn{color:#b42318;font-weight:800}
+.po-g{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}
+.po-g div{background:#f9fafb;border-radius:10px;padding:6px 8px;text-align:center}
+.po-g small{display:block;font-size:11px;color:#667085}.po-g b{font-family:var(--mono);font-size:17px}
+.po-g .w{background:#f4f0ff}.po-g .w b{color:#5b21b6}
+.po-g i{display:block;font-style:normal;font-size:10.5px;color:#667085}
+.po-r .why{margin-top:6px;font-size:13px;color:#93370d}
+.po-r .a{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.po-r .a button{height:46px;padding:0 16px;border-radius:13px;font-weight:800;font-size:15px;background:#f2f4f7;color:#1f2a44}
+.po-r .a button.go{background:linear-gradient(135deg,#8b5cf6,#6d28d9);color:#fff}
+.po-r .a button.add{background:linear-gradient(135deg,#34d399,#059669);color:#fff;font-size:17px}
+.po-r .a button:disabled{opacity:.4}
+.po-r .lock{font-size:13px;color:#667085}
+.po-r .now{font-size:13px;font-weight:800;color:#5b21b6}
+.po-log{margin-top:12px;border-top:1px dashed #d0d5dd;padding-top:10px}
+.po-log h4{margin:0 0 6px;font-size:14px}
+.po-li{display:flex;align-items:center;gap:8px;font-size:13.5px;padding:5px 0;border-bottom:1px solid #f2f4f7}
+.po-li .n{font-family:var(--mono);font-weight:800;min-width:48px}.po-li .n.neg{color:#b42318}
+.po-li.undone{opacity:.45;text-decoration:line-through}
+.po-li .sp{flex:1}
+.po-li button{border:1px solid #d0d5dd;background:#fff;border-radius:9px;padding:4px 10px;font:inherit;font-size:12.5px}
+.po-ask{width:min(440px,94%)}
+.po-ask input{width:100%;height:58px;border-radius:14px;border:2px solid #d0d5dd;font-size:26px;font-family:var(--mono);text-align:center;margin:6px 0;letter-spacing:.08em}
+.po-ask input.txt{font-size:17px;font-family:inherit;letter-spacing:0;text-align:left;padding:0 12px}
+.po-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.po-chips button{border:1px solid #c4b5fd;background:#f5f3ff;color:#5b21b6;border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;font-weight:700}
+.po-ask p{margin:4px 0 6px;color:#475467;font-size:14.5px}
+/* หน้าหัวหน้าไลน์ */
+.ln-grid{padding:4px 0 16px}
+.po-h{margin:14px 0 8px;font-size:16px}
+/* Supervisor / Planner: แท็บ PO */
+.po-badge{display:none;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#f04438;color:#fff;font-style:normal;font-size:12px;font-weight:800;align-items:center;justify-content:center}
+.po-badge.on{display:inline-flex}
+#svPoPg.hide{display:none}
+.po-card{background:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 8px 24px -18px rgba(16,24,40,.35);margin-bottom:14px}
+.po-card h3{margin:0 0 10px;font-size:16px;display:flex;align-items:center;gap:8px}.po-card h3 small{font-weight:500;color:#667085;font-size:12.5px}
+.po-two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:1000px){.po-two{grid-template-columns:1fr}}
+.po-tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.po-tbl th{background:#f9fafb;color:#475467;font-weight:700;text-align:left;padding:8px;border-bottom:1px solid #eaecf0;white-space:nowrap;font-size:12.5px}
+.po-tbl td{padding:8px;border-bottom:1px solid #f2f4f7;vertical-align:middle}
+.po-tbl td.n{font-family:var(--mono);text-align:right}
+.po-tbl tr.grp td{background:#f5f3ff;font-weight:800;color:#5b21b6}
+.po-tbl tr.closed td{color:#98a2b3}
+.po-tbl button{border:1px solid #d0d5dd;background:#fff;border-radius:9px;padding:5px 10px;font:inherit;font-size:12.5px;margin:1px;white-space:nowrap}
+.po-tbl button.red{border-color:#fda29b;color:#b42318}.po-tbl button.arm{background:#f04438;color:#fff;border-color:#f04438}
+.po-wrap{overflow:auto}
+.po-nt{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #f2f4f7;font-size:13.5px}
+.po-nt .t{flex:none;color:#667085;font-family:var(--mono);font-size:12px;width:118px;white-space:nowrap}
+.po-nt.new{background:#fffaeb}
+.po-nt .k{flex:none;width:8px;height:8px;border-radius:50%;margin-top:6px;background:#98a2b3}
+.po-nt .k.warn{background:#f79009}.po-nt .k.exp,.po-nt .k.over,.po-nt .k.short,.po-nt .k.cancel{background:#f04438}.po-nt .k.new,.po-nt .k.fg{background:#7a5af8}.po-nt .k.done{background:#12b76a}
+.po-age{display:inline-block;width:70px;height:6px;border-radius:9px;background:#eef1f5;vertical-align:middle;overflow:hidden;margin-right:6px}.po-age i{display:block;height:100%;background:#12b76a}
+.po-age i.warn{background:#f79009}.po-age i.bad{background:#f04438}
+.po-empty{color:#98a2b3;font-size:13.5px;padding:8px 0}
+.po-seg{display:flex;gap:4px;background:#eef1f5;border-radius:12px;padding:3px}
+.po-seg button{padding:6px 12px;border-radius:9px;font-weight:700;font-size:13.5px;color:#475467}
+.po-seg button.on{background:#fff;color:#1f2a44;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.po-chip{display:none;align-items:center;gap:6px;height:44px;padding:0 12px;border-radius:14px;background:rgba(167,139,250,.18);border:1px solid rgba(196,181,253,.5);color:#ede9fe;font-size:13px;white-space:nowrap;flex:none}
+.po-chip.on{display:flex}.po-chip b{font-family:var(--mono);color:#fff;font-size:15px}
+.job.flash{animation:poFl 1s 3}
+/* แผงเดโม: เวลาจำลอง */
+.podemo{position:fixed;left:220px;bottom:14px;z-index:85;background:rgba(20,29,63,.94);color:#fff;border-radius:16px;padding:8px 10px;font-size:13px;box-shadow:0 14px 30px -12px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:6px;max-width:250px}
+.podemo .hd{display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:800}
+.podemo .hd span{font-family:var(--mono);font-weight:600;color:#fde68a;margin-left:auto}
+.podemo .bt{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.podemo .bt button{padding:7px 6px;border-radius:9px;background:rgba(255,255,255,.12);color:#fff;font-weight:700;font-size:12.5px}
+.podemo .bt button.w{grid-column:1/3;background:#7a5af8}
+.podemo.min .bt,.podemo.min .nt{display:none}
+.podemo .nt{font-size:11.5px;opacity:.75;line-height:1.35}
+.lg-role.r-line .lr-i{background:linear-gradient(135deg,#c6e7de,#9CCEC1 50%,#5fa896)}
+.po-fg td:first-child{white-space:nowrap}.po-fg td:first-child small{white-space:normal;color:#667085}
+.po-fg td:nth-child(4){white-space:nowrap}
+#line .pk-search{margin:0 0 6px}
+/* ===== การ์ด PO: สีเดิม + กรอบเน้นเลข PO และสถานะ ===== */
+.po-t .po-nobox{display:inline-flex;align-items:baseline;gap:6px;margin-top:8px;padding:5px 10px;border:1.5px solid #9fc0e3;background:#f3f8fe;border-radius:10px;font-family:var(--mono);font-size:16px;font-weight:700;color:#1d3f6e;letter-spacing:.02em}
+.po-t .po-nobox small{font-family:inherit;font-size:10.5px;font-weight:800;color:#6b8bb0;letter-spacing:.06em}
+.po-t .po-st{margin:8px 0 0;font-size:13.5px;padding:5px 12px;border:1.5px solid currentColor;display:inline-flex;align-items:center;gap:6px}
+.po-t .po-st .ic{font-style:normal;font-weight:900;font-size:11px}
+.po-t.s-run .po-st .ic{animation:poBlink 1.4s infinite}
+.po-st.s-go{border-color:#7dd3fc}.po-st.s-run{border-color:#a78bfa}.po-st.s-wait,.po-st.s-q{border-color:#d0d5dd}.po-st.s-ok,.po-st.s-ok2{border-color:#6ee7b7}
+.po-st.s-bad{border-color:#fda29b}.po-st.s-hold{border-color:#fcd34d}.po-st.s-chk{border-color:#fdba74}.po-st.s-x{border-color:#d0d5dd}
+.po-foot{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.po-pill{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 10px;background:#f2f4f7;color:#475467;white-space:nowrap}
+.po-pill.warn{background:#fee4e2;color:#b42318;border:1px solid #fda29b;animation:poBlink 1.4s infinite}
+@keyframes poBlink{50%{opacity:.55}}
+.po-pill.next{background:#ede9fe;color:#5b21b6;border:1px solid #c4b5fd}
+.po-pill.hit{background:#fef9c3;color:#854d0e}
+.po-me{margin-left:auto;font-size:11px;font-weight:800;background:#5a9ad8;color:#fff;border-radius:999px;padding:3px 9px;flex:none}
+/* หน้า Line Leader: โทนสี #9CCEC1 */
+#line{background:#f2faf7}
+#line .sv-bar{background:linear-gradient(120deg,#d9f0e9,#bce2d8 55%,#9CCEC1);color:#24584c}
+#line .sv-bar .logo{background:linear-gradient(135deg,#bce2d8,#5fa896)}
+#line .sv-ttl b em{background:rgba(255,255,255,.6);border-color:rgba(255,255,255,.9);color:#2f6b5d}
+#line .sv-out{background:rgba(255,255,255,.6);border-color:rgba(255,255,255,.9);color:#2f6b5d}
+#line .pk-search:focus-within{border-color:#9CCEC1;box-shadow:0 0 0 4px #e3f4ef}
+#line .po-card h3{color:#24584c}
+#line .po-more,#lnMore .po-more{background:#eef8f5;color:#2f6b5d;border-color:#9CCEC1}
+#poDlg.ln .po-r.head{border-color:#9CCEC1;background:#f3faf8}
+#poDlg.ln .po-r .a button.add{background:linear-gradient(135deg,#9CCEC1,#4e9a87);color:#fff}
+#poDlg.ln .po-g .w{background:#eaf6f2}#poDlg.ln .po-g .w b{color:#2f6b5d}
+#poDlg.ln .po-more{background:#eef8f5;color:#2f6b5d;border-color:#9CCEC1}
+/* หน้าเข้าสู่ระบบ: เลือก QC / Line Leader ใช้ตัวการ์ตูนเดียวกับ Operator */
+.login[data-mode="opsel"] .lg-chars svg.ch-op,.login[data-mode="line"] .lg-chars svg.ch-op{opacity:1;left:50%;transform:translateX(-50%) scale(1);z-index:2}
+.login[data-mode="opsel"] .d-op1,.login[data-mode="opsel"] .d-op2{opacity:1;transform:none;animation:lgFloat 5s ease-in-out infinite}
+.login[data-mode="opsel"] .d-op2{animation-delay:-2.5s}
+.login[data-mode="line"] .lg-hi{color:#2f7d6b;background:#e3f4ef}
+.login[data-mode="line"] .lg-btn{background:linear-gradient(135deg,#bfe3d9,#9CCEC1 45%,#5fa896);box-shadow:0 14px 28px -14px rgba(95,168,150,.75)}
+.login[data-mode="line"] .lg-in:focus-within{border-color:#9CCEC1;box-shadow:0 0 0 4px #e3f4ef}
+.login[data-mode="line"] .lg-art{background:radial-gradient(600px 380px at 25% 10%,#ffffff 0,transparent 70%),linear-gradient(160deg,#f2faf7 0%,#d2ece4 100%)}
+.login[data-mode="line"] .lg-bubble{color:#2f7d6b;border-color:#cfe9e1}
+.login[data-mode="line"] .lg-art h1{color:#2f7d6b}
+.login[data-mode="line"] svg.ch-op > circle[r="150"]{fill:#dcf1ea}
+.login[data-mode="line"] svg.ch-op > g[fill="#a7cdf0"]{fill:#9CCEC1}
+.ln-meta{margin:0 0 10px;padding:0}
+#line .pk-search.ln-search{margin:0 0 8px}
+.lm-search{margin:10px 0;height:50px}
+.po-more{display:block;width:100%;margin-top:8px;padding:10px;border-radius:12px;background:#f5f3ff;color:#5b21b6;font-weight:800;font-size:14px;border:1px dashed #c4b5fd}
+#lnMore{z-index:81}
+/* ===== Sup/Planner: แจ้งเตือน + กระดิ่ง + อื่นๆ ===== */
+#poMore,#poNoteDlg{z-index:83}
+.po-wide{width:min(1100px,96%)}
+.po-tool{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 10px}
+.po-tool .sv-q{flex:1;min-width:220px;max-width:420px}
+.po-ackall{margin-left:auto;border:1px solid #fdb022;background:#fffaeb;color:#93370d;border-radius:999px;padding:4px 12px;font:inherit;font-size:12.5px;font-weight:800}
+.po-card h3 small + small{margin-left:4px}
+.po-nt{align-items:flex-start;cursor:pointer;border-radius:10px;padding:8px 8px}
+.po-nt:hover{background:#f9fafb}
+.po-nt .m{flex:1;min-width:0}
+.po-nt.unread{background:#fffaeb;border:1.5px solid #fdb022;margin:4px 0}
+.po-nt.unread:hover{background:#fef0c7}
+.po-nt .nw{display:inline-block;margin-right:6px;font-size:11px;font-weight:800;color:#fff;background:#f79009;border-radius:999px;padding:1px 8px;vertical-align:1px}
+.po-nt button{flex:none;border:1px solid #f79009;background:#fff;color:#b54708;border-radius:9px;padding:5px 12px;font:inherit;font-size:12.5px;font-weight:800}
+.po-nt small.ok{flex:none;color:#067647;font-size:12px;white-space:nowrap}
+/* กระดิ่ง */
+.po-bell{position:relative;display:flex;align-items:center;justify-content:center;width:46px;height:44px;border-radius:12px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:inherit}
+.po-bell svg{width:21px;height:21px}
+.po-bell i{display:none;position:absolute;top:-6px;right:-6px;min-width:21px;height:21px;padding:0 6px;border-radius:999px;background:#f04438;color:#fff;font-style:normal;font-size:12px;font-weight:800;align-items:center;justify-content:center;border:2px solid #fff}
+.po-bell i.on{display:inline-flex}
+.po-bell.ring svg{animation:poRing 2.4s infinite;transform-origin:50% 10%}
+@keyframes poRing{0%,70%,100%{transform:rotate(0)}75%{transform:rotate(14deg)}80%{transform:rotate(-12deg)}85%{transform:rotate(9deg)}90%{transform:rotate(-6deg)}}
+.sup.pln .po-bell{background:rgba(255,255,255,.4);border-color:rgba(255,255,255,.7);color:#7a2f55}
+/* กรอบแจ้งเตือนค้าง (มุมขวาบน) */
+.po-float{position:fixed;top:86px;right:18px;z-index:14;width:340px;display:none;flex-direction:column;gap:8px}
+.po-float.on{display:flex}
+.pf-i{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;background:#fff;border:2px solid #fdb022;border-radius:16px;padding:10px 12px;box-shadow:0 16px 30px -16px rgba(16,24,40,.45);animation:pfIn .3s ease}
+.pf-i.k-exp,.pf-i.k-over,.pf-i.k-short,.pf-i.k-cancel{border-color:#f97066}
+.pf-i .k{flex:none;width:10px;height:10px;border-radius:50%;margin-top:6px;background:#f79009}
+.pf-i.k-exp .k,.pf-i.k-over .k,.pf-i.k-short .k,.pf-i.k-cancel .k{background:#f04438}
+.pf-i span{flex:1;min-width:0;display:flex;flex-direction:column}
+.pf-i b{font-size:14px;color:#1d2939}.pf-i small{font-size:11.5px;color:#667085;font-family:var(--mono)}
+.pf-i em{font-style:normal;font-size:13px;color:#344054;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px}
+.pf-i u{flex:none;text-decoration:none;font-size:11.5px;font-weight:800;color:#b54708;align-self:center}
+.pf-more{align-self:flex-end;background:#1d2939;color:#fff;border-radius:999px;padding:6px 14px;font-weight:700;font-size:12.5px}
+@keyframes pfIn{from{opacity:0;transform:translateX(20px)}}
+body:has(.kp.on) .po-float{display:none}
+.pn-msg{font-size:16px;color:#1d2939;line-height:1.5;margin:10px 0 4px}
+.pn-meta{font-size:13px;color:#667085;margin:0 0 6px}
+.pn-ack{font-size:13px;color:#067647;font-weight:700;margin:0 0 6px}
+/* ภาพ NG: ดูแล้ว */
+.ng-seen{background:#ecfdf3!important;color:#067647!important;border-color:#abefc6!important}
+.ng-seen small{display:block;font-size:10.5px;font-weight:600;opacity:.85}
+/* ===== แผนงาน / พาร์ทงาน: 1 แถว + ดูทั้งหมด ===== */
+#rwDlg{z-index:84}
+.row-more,.row-add{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;text-align:left;padding:14px 16px;border-radius:18px;min-height:100%;font:inherit}
+.row-more{background:#f5f3ff;border:2px dashed #c4b5fd;color:#5b21b6}
+.row-more b{font-size:24px;font-family:var(--mono);line-height:1}
+.row-more span{font-weight:800;font-size:15px}
+.row-more small,.row-add small{font-size:12px;opacity:.8;font-weight:500}
+.row-add{background:#fff;border:2px dashed #ec8fba;color:#b0306c}
+.row-add b{font-size:26px;line-height:1}
+.row-add span{font-weight:800;font-size:15px}
+.row-none{display:flex;flex-direction:column;justify-content:center;padding:14px 16px;border-radius:18px;background:#fff;border:2px dashed #d0d5dd;color:#667085;font-weight:700}
+.row-none small{font-weight:500;font-size:12px;margin-top:2px}
+.sv-pc{position:relative}
+.sv-pc .pin,.sa-tbl .pin{position:absolute;top:8px;right:10px;font-size:19px;line-height:1;color:#c0c7d2;cursor:pointer;padding:2px}
+.sa-tbl .pin{position:static}
+.sv-pc .pin:hover{color:#f5a524}
+.sv-pc.pinned .pin,.sa-tbl .pin.on{color:#f5a524}
+.sa-tbl tr.sa-row{cursor:pointer}.sa-tbl tr.sa-row:hover td{background:#f9fafb}.sa-tbl tr.sa-row.on td{background:#f4f0ff}
+.sa-tbl td small{color:#98a2b3}
+.sa-list{padding:2px}
+#rwDlg .po-list{max-height:62vh}
+/* ===== ตัวเลขสรุป / CSV / ประวัติ ===== */
+.po-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 14px}
+.po-kpi{background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 8px 24px -18px rgba(16,24,40,.35);border-top:4px solid #d0d5dd}
+.po-kpi small{display:block;font-size:12px;color:#667085;font-weight:700}
+.po-kpi b{display:block;font-family:var(--mono);font-size:24px;color:#1d2939;margin:2px 0}
+.po-kpi span{font-size:11.5px;color:#667085}
+.po-kpi.ok{border-top-color:#12b76a}.po-kpi.bad{border-top-color:#f04438}.po-kpi.bad b{color:#b42318}.po-kpi.warn{border-top-color:#f79009}
+.po-csv{margin-left:auto;border:1px solid #d0d5dd;background:#fff;color:#344054;border-radius:10px;padding:5px 12px;font:inherit;font-size:12.5px;font-weight:800}
+.po-card h3 .po-csv + *{margin-left:0}
+.po-aud td{vertical-align:top}
+.po-nt .k.esc{background:#f04438;box-shadow:0 0 0 3px #fee4e2}
+.pf-i.k-esc{border-color:#f04438}.pf-i.k-esc .k{background:#f04438}
+/* เวลาตรวจต่อชิ้น */
+.sv-tbl td.dur{white-space:nowrap}.sv-tbl td.dur small{display:block;font-family:inherit;font-size:11px;color:#b54708;font-weight:700}
+.sv-kpi.t b{font-size:clamp(20px,2.2vw,30px)}
+#svKpis.sv-kpis{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media (max-width:1100px){#svKpis.sv-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* ===== หน้าเลือกพาร์ท (PO): การ์ดเรียบ + แบ่งกลุ่ม + ตัวกรองด่วน ===== */
+#pkGrid{grid-auto-rows:max-content}
+.pk-grid .pk-tile.po-t{min-height:0;gap:0;padding:14px 16px 14px 18px;border:1.5px solid #e4e9f2;border-left:6px solid var(--st,#d0d5dd);border-radius:18px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 12px 26px -20px rgba(58,111,168,.5);transition:transform .12s,box-shadow .12s}
+.pk-grid .pk-tile.po-t:hover{box-shadow:0 1px 2px rgba(16,24,40,.05),0 16px 30px -18px rgba(58,111,168,.55)}
+.po-t.s-go{--st:#38bdf8}.po-t.s-run{--st:#8b5cf6}.po-t.s-wait,.po-t.s-q{--st:#cbd5e1}.po-t.s-chk{--st:#fb923c}.po-t.s-ok,.po-t.s-ok2{--st:#34d399}.po-t.s-hold{--st:#facc15}.po-t.s-bad{--st:#f87171}
+.pk-grid .pk-tile.po-t.warn{border-color:#fda29b;border-left-color:#f04438;background:#fffbfa}
+.pk-grid .pk-tile.po-t.cur{border-color:#8b5cf6;box-shadow:0 0 0 3px #ede9fe,0 12px 26px -20px rgba(58,111,168,.5)}
+.pk-grid .pk-tile.po-t.off{opacity:.62}
+.po-t .pk-hd{display:flex;align-items:center;gap:8px;width:100%}
+.po-t .pk-name{font-size:19px;font-weight:800;color:#1d2939;margin-right:auto}
+.po-t .po-nobox{margin-top:8px;font-size:15.5px;padding:4px 10px}
+.po-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:9px}
+.po-row .po-st{margin:0}
+.po-row .po-pill{padding:4px 9px}
+.po-more-n{flex:none;font-size:11.5px;font-weight:800;color:#5b21b6;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:999px;padding:2px 8px}
+.po-t .po-pill.hit{margin-top:8px}
+.pk-sec{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin:6px 2px -4px;font-size:14px;font-weight:800;color:#475467}
+.pk-sec b{font-family:var(--mono);font-size:12.5px;background:#eef2f7;color:#475467;border-radius:999px;padding:1px 9px}
+.pk-sec::after{content:"";flex:1;height:1px;background:#e4e9f2}
+.pk-sec.s-hot{color:#b42318}.pk-sec.s-go{color:#026aa2}.pk-sec.s-chk{color:#b54708}
+.pk-filt{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pk-filt button{border:1.5px solid #dbe5f0;background:#fff;color:#475467;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;font-weight:700}
+.pk-filt button b{font-family:var(--mono);margin-left:2px}
+.pk-filt button.on{background:#1d3f6e;border-color:#1d3f6e;color:#fff}
+.pk-filt .f-hot{border-color:#fda29b;color:#b42318}.pk-filt .f-go{border-color:#7dd3fc;color:#026aa2}.pk-filt .f-chk{border-color:#fdba74;color:#b54708}
+/* หน้าเลือกพาร์ท: 3 แถว + ดูทั้งหมด */
+#pkAll{z-index:79}
+.pk-grid .pk-tile.pk-more{justify-content:center;gap:2px;background:#f5f8fd;border:2px dashed #9fc0e3;box-shadow:none;color:#1d3f6e;min-height:0}
+.pk-more b{font-family:var(--mono);font-size:28px;line-height:1}
+.pk-more span{font-weight:800;font-size:16px}
+.pk-more small{font-size:12px;color:#6b8bb0}
+.pk-allg{padding:4px 2px 8px;overflow:visible;flex:none}
+#pkAll .po-list{max-height:64vh}
+/* ===== งานด่วน ===== */
+.po-urg{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:900;color:#fff;background:linear-gradient(135deg,#f97316,#dc2626);border-radius:999px;padding:3px 10px;white-space:nowrap;box-shadow:0 4px 10px -4px rgba(220,38,38,.6)}
+.po-t .po-urg{margin-top:8px;align-self:flex-start}
+.pk-grid .pk-tile.po-t.urg{border-color:#fca5a5;border-left-color:#dc2626;background:linear-gradient(180deg,#fff7ed,#fff 60%)}
+.po-pill.pz{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
+.pk-sec.s-urg{color:#c2410c}.pk-filt .f-urg{border-color:#fdba74;color:#c2410c}
+.po-tbl button.urg{border-color:#fdba74;color:#c2410c;font-weight:800}
+.po-nt .k.urg{background:#ea580c;box-shadow:0 0 0 3px #ffedd5}.pf-i.k-urg{border-color:#f97316}.pf-i.k-urg .k{background:#ea580c}
+.pa-k{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px}
+.pa-ck{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1.5px solid #e4e7ec;border-radius:12px;font-size:14px;cursor:pointer;min-height:44px}
+.pa-ck input{width:20px;height:20px;min-height:0!important;flex:none;margin-top:1px}
+.pa-ck small{display:block;font-size:11.5px;color:#c2410c;font-weight:700}
+.pa-ck.dis{background:#fff7ed;border-color:#fdba74}
+.pa-ck:has(input:checked){border-color:#f97316;background:#fff7ed}
+/* คลัง / ภาพ NG ในโฟลเดอร์ */
+.po-arcb{border:1px solid #c4b5fd;background:#f5f3ff;color:#5b21b6;border-radius:999px;padding:2px 10px;font:inherit;font-size:12px;font-weight:800;margin-left:4px}
+.po-nt.arc{opacity:.85;cursor:default}
+.ng-arc{background:#f2f4f7!important;color:#475467!important;border:1px dashed #98a2b3!important}
+.ng-arc small{display:block;font-size:10.5px;font-weight:600;opacity:.85}
+.ng-arcnote{margin-top:10px;padding:10px 12px;border-radius:12px;background:#f2f4f7;color:#475467;font-size:13px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ng-arcnote button{border:1px solid #d0d5dd;background:#fff;border-radius:10px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;color:#344054;min-height:40px}
+.ng-folder{display:inline-flex;align-items:center;gap:4px;margin-left:8px;border:1px solid #d0d5dd;background:#fff;color:#344054;border-radius:999px;padding:4px 12px;font:inherit;font-size:13px;font-weight:700;min-height:32px;vertical-align:middle;white-space:nowrap}
+.ng-folder:hover{background:#f9fafb}
+@media (max-width:1024px){.ng-folder{min-height:40px}}
+
+/* =====================================================================
+   v24 Responsive · Desktop >1024px = เลย์เอาต์เดิม
+   Tablet 768–1024px (iPad แนวตั้ง/แนวนอน) = ไม่เกิน 2 คอลัมน์
+   Mobile <768px = 1 คอลัมน์แนวตั้งทั้งหมด · ไม่มีการเลื่อนซ้ายขวา
+   ===================================================================== */
+html,body{max-width:100%;overflow-x:hidden}
+img,svg,canvas,video{max-width:100%}
+.po-float{width:min(340px,calc(100vw - 24px))}
+.podemo{max-width:min(250px,calc(100vw - 24px))}
+
+/* ---------------- Tablet + Mobile (≤1024px) ---------------- */
+@media (max-width:1024px){
+  body{-webkit-text-size-adjust:100%}
+  /* ขนาดสัมผัส: ปุ่ม/ช่องกรอกอย่างน้อย 44px · ช่องกรอก 16px กัน iOS ซูมเอง */
+  input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{min-height:44px;font-size:16px!important}
+  .kpf button,.po-r .a button,.po-tbl button,.po-seg button,.pk-filt button,.po-more,.row-more,.po-ackall,.po-csv,.sv-out,.po-bell,.pf-more,.po-mode,
+  .lg-btn,.pk-foot button,.sv-tabs button,.po-chips button,.pk-mst,.pk-back,.opback,.jsend,#vBtns button,.sv-tool button,.sv-ptool button{min-height:44px}
+  .po-tbl button{padding:8px 12px}
+  .sv-pc .pin{padding:8px;top:2px;right:4px}
+
+  /* แท็บด้านบน (Planner/Supervisor): ขึ้นบรรทัดใหม่ ไม่ล้นจอ */
+  .sv-bar{flex-wrap:wrap;gap:8px 10px;padding:10px 14px}
+  .sv-bar .sp{display:none}
+  .sv-ttl{flex:1 1 auto;min-width:0}
+  .sv-ttl small{display:none}
+  .sv-tabs{order:5;flex:1 1 100%;margin:0;overflow:hidden}
+  .sv-tabs button{flex:1 1 0;min-width:0;justify-content:center;padding:0 6px!important;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sv-page{padding:14px 16px 24px}
+  .sv-tool{flex-wrap:wrap;gap:10px}
+  .sv-tool .sv-upd{flex:1 1 100%;text-align:left}
+
+  /* การ์ด/กริด: ไม่เกิน 2 คอลัมน์ */
+  .sv-kpis,#svKpis.sv-kpis,.po-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}
+  .sv-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .sv-grid>.sv-card{grid-column:span 1!important}
+  .sv-grid>.sv-card.w,.sv-grid>.sv-card.s2,.sv-grid>.sv-card.s3,.sv-grid>.sv-card.full{grid-column:1/-1!important}
+  .sv-plist,.pl-list,.sv-pbox,#svPlanBox .sv-pbox,#svAllB .sv-pbox,.sv-ng,#svNg .sv-ng,#svMst .sv-mst,.pk-grid,.mlist,.stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #svPartsPg,#svSysPg,.po-two{grid-template-columns:minmax(0,1fr)!important}
+  .sv-form{position:static!important}
+  .po-g{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .keys{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+  /* หน้าเลือกพาร์ท */
+  .pk-top{padding:14px 16px 6px}
+  .pk-search{margin-left:16px;margin-right:16px}
+  .pk-meta{padding:4px 18px 8px}
+  .pk-grid{padding:4px 16px 16px;gap:12px}
+  .po-t .pk-name{font-size:18px}
+
+  /* หน้าตรวจ (QC): 2 คอลัมน์ ไม่ใช้ความกว้างตายตัว */
+  .main{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:12px;padding:12px}
+  .bar{flex-wrap:wrap;gap:8px 10px;padding:10px 12px}
+  .bar .ttl,.bar .sync span,.bar .user span,.opback span{display:none}
+  .model{flex:1 1 auto;min-width:0}
+  .model b{overflow:hidden;text-overflow:ellipsis}
+  .job{flex:0 1 auto;min-width:0}
+
+  /* popup */
+  .kpb{max-width:calc(100vw - 24px)}
+  .po-dlg,.po-wide{width:min(760px,calc(100vw - 24px))!important;max-height:calc(100dvh - 24px)}
+  .po-tool .sv-q{max-width:none;flex:1 1 220px}
+
+  /* ตารางกว้าง → การ์ดทีละแถว (2 ช่องต่อแถวบนแท็บเล็ต) */
+  table.po-tbl,table.sv-tbl{display:block;width:100%;border:0}
+  table.po-tbl tbody,table.sv-tbl tbody{display:block}
+  table.po-tbl tr.rt-h,table.sv-tbl tr.rt-h{display:none}
+  table.po-tbl tr,table.sv-tbl tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 14px;padding:10px 12px;margin:0 0 8px;border:1px solid #eaecf0;border-radius:14px;background:#fff}
+  table.po-tbl tr.rt-g,table.sv-tbl tr.rt-g{display:block;padding:8px 12px;border-radius:10px}
+  table.po-tbl td,table.sv-tbl td{display:block;border:0!important;padding:3px 0!important;text-align:left!important;min-width:0;overflow-wrap:anywhere;white-space:normal!important}
+  table.po-tbl td[data-label]::before,table.sv-tbl td[data-label]::before{content:attr(data-label);display:block;font-size:11.5px;font-weight:700;color:#98a2b3;font-family:var(--ui,inherit)}
+  table.po-tbl td:empty,table.sv-tbl td:empty{display:none}
+  table.po-tbl td:last-child:has(button),table.sv-tbl td:last-child:has(button){grid-column:1/-1}
+  table.po-tbl tr.closed{background:#fafafa}
+  .po-wrap{overflow:visible}
+}
+
+/* ---------------- Tablet เท่านั้น (768–1024px) ---------------- */
+@media (min-width:768px) and (max-width:1024px){
+  html{font-size:15px}
+  .lg-card{max-width:520px}
+  /* iPad แนวตั้ง: หน้าตรวจเรียงบน-ล่าง (กล้องบน · ค่าที่วัดล่างแบ่ง 2 คอลัมน์) */
+  .main{grid-template-columns:minmax(0,1fr)}
+}
+@media (min-width:768px) and (max-width:1024px) and (orientation:landscape){
+  .main{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+  .dims{grid-template-columns:minmax(0,1fr)!important}
+}
+
+/* ---------------- Mobile (<768px): 1 คอลัมน์ทั้งหมด ---------------- */
+@media (max-width:767.98px){
+  .kp{align-items:flex-end}
+  .kp .kpb{width:100%!important;max-width:100%;border-radius:22px 22px 0 0;margin-top:auto;max-height:92dvh;overflow:auto;padding:16px 14px calc(14px + env(safe-area-inset-bottom))}
+
+  /* ทุกกริด = 1 คอลัมน์ */
+  .sv-kpis,#svKpis.sv-kpis,.po-kpis,.sv-grid,.sv-plist,.pl-list,.sv-pbox,#svPlanBox .sv-pbox,#svAllB .sv-pbox,.sv-ng,#svNg .sv-ng,#svMst .sv-mst,.pk-grid,.mlist,.stats,.po-two,#svPartsPg,#svSysPg,.dims,.csv-dates,.sv-fbtn,.pm-list,.pm-mode{grid-template-columns:minmax(0,1fr)!important}
+  .sv-grid>.sv-card{grid-column:1/-1!important}
+  /* ตัวเลขใน PO: เรียงเป็นรายการ ป้าย-ค่า */
+  .po-g{grid-template-columns:minmax(0,1fr)}
+  .po-g div{display:flex;align-items:baseline;justify-content:space-between;gap:8px;text-align:left;padding:8px 10px}
+  .po-g small{font-size:13px}.po-g i{margin-left:auto;margin-right:8px}
+  table.po-tbl tr,table.sv-tbl tr{grid-template-columns:minmax(0,1fr)}
+  table.po-tbl td[data-label],table.sv-tbl td[data-label]{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+  table.po-tbl td[data-label]::before,table.sv-tbl td[data-label]::before{display:inline;flex:none}
+
+  /* หน้าเข้าสู่ระบบ */
+  .login{display:flex;flex-direction:column;overflow:auto}
+  .lg-art{flex:none;padding:12px 12px 8px}
+  .lg-art .lg-chars{width:100%;height:min(28vh,220px)}
+  .lg-art p,.lg-deco{display:none!important}
+  .lg-art h1{font-size:24px}
+  .lg-bubble{position:static;margin:0 auto 6px;font-size:12.5px;max-width:92%;text-align:center}
+  .lg-form{padding:10px 14px 24px;align-items:flex-start}
+  .lg-card{width:100%;max-width:100%;padding:16px 14px}
+  .lg-role{padding:13px 14px}
+
+  /* หน้าเลือกพาร์ท */
+  .pk-top{padding:12px 12px 4px;gap:10px}
+  .pk-top .logo{display:none}
+  .pk-ttl b{font-size:20px}.pk-ttl small{font-size:12px}
+  .pk-mst small{display:none}
+  .pk-search{margin:8px 12px 4px}
+  .pk-meta{padding:2px 14px 6px;font-size:12px}
+  .po-mode{display:block;margin:6px 0 0}
+  .pk-filt{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+  .pk-filt::-webkit-scrollbar{display:none}
+  .pk-filt button{flex:none}
+  .pk-grid{padding:4px 12px 12px;gap:10px}
+  .pk-foot{padding:8px 12px calc(10px + env(safe-area-inset-bottom))}
+
+  /* popup PO */
+  .po-r .h .dl{margin-left:0;width:100%}
+  .po-r .a{flex-direction:column;align-items:stretch}
+  .po-r .a button{width:100%;height:50px}
+  .po-li{flex-wrap:wrap;row-gap:4px}
+  .po-li .sp{display:none}
+  .po-li small{flex:1 1 100%}
+  .po-li button{min-height:40px}
+
+  /* หน้าตรวจ (QC): บนลงล่าง · ปุ่มถ่ายภาพติดล่าง */
+  .bar{gap:6px 8px;padding:8px 10px}
+  .bar .logo,.bar .sync,.bar .sp,.po-chip{display:none!important}
+  .opback{order:1;height:44px;padding:0 8px}
+  .model{order:2;flex:1 1 50%;margin-left:0;padding:4px 10px 4px 4px;gap:8px;pointer-events:none}
+  .model span:not(.tag){display:none!important}
+  .model b{display:block!important;font-size:12.5px}
+  .user{order:3;padding:4px}
+  .user span,.user svg{display:none}
+  .job{order:6;flex:1 1 60%;justify-content:space-between}
+  .job div{min-width:0;flex:1;padding:2px 4px}
+  .job small{font-size:10px}.job b{font-size:17px}
+  .jsend{order:7;height:44px;padding:0 12px;font-size:14px}
+  .main{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto!important;padding:8px!important;gap:8px!important;overflow:auto;align-content:start}
+  .left{grid-template-rows:auto auto}
+  .stage{height:min(46vh,380px)}
+  .right{grid-template-rows:auto auto auto!important;gap:8px!important}
+  .dims{grid-template-rows:none!important;overflow:visible}
+  .primary{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));min-height:60px;z-index:5}
+  .verdict.on{top:0!important;padding:16px}
+  #vBtns{flex-direction:column;align-items:stretch;gap:8px}
+  #vBtns button{width:100%;height:52px}
+  .demo{left:auto!important;right:6px!important;top:auto!important;bottom:calc(84px + env(safe-area-inset-bottom))!important;padding:5px;gap:3px;max-height:34vh;overflow:auto;opacity:.92}
+  .demo button{padding:5px 8px;font-size:11.5px}
+
+  /* Planner / Supervisor / Line Leader */
+  .sv-bar{flex-wrap:nowrap;gap:8px;padding:8px 10px}
+  .sv-ttl{display:none!important}
+  .sv-out{padding:0 10px;font-size:0;gap:0}
+  .sv-out svg{width:19px;height:19px}
+  #line .sv-ttl{display:block!important}
+  #line .sv-out{font-size:13px;gap:6px}
+  .po-bell{margin-left:auto}
+  /* แท็บย้ายเป็นแถบเมนูล่างจอ */
+  .sv-tabs{position:fixed;left:0;right:0;bottom:0;z-index:57;margin:0;border-radius:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -8px 24px -14px rgba(16,24,40,.35);gap:2px;flex:none}
+  .sv-tabs button{flex-direction:column;gap:2px;height:56px;font-size:11px;color:#667085;border-radius:12px;position:relative}
+  .sv-tabs button svg{width:21px;height:21px}
+  .sv-tabs button.on{background:#f2f0ff;color:#3b2f9a;box-shadow:none}
+  .sup.pln .sv-tabs button.on{background:#fde7f1;color:#a3245f}
+  .sv-tabs .po-badge{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;font-size:10.5px}
+  .sv-page{padding:10px 10px calc(86px + env(safe-area-inset-bottom))!important}
+  #line .sv-page{padding-bottom:24px!important}
+  .sv-q,.sv-q2{min-width:0;flex:1 1 100%}
+  .po-card{padding:12px 10px;border-radius:16px}
+  .po-card h3{flex-wrap:wrap;font-size:15px}
+  .po-card h3 small{flex:1 1 100%;order:2}
+  .po-nt{flex-wrap:wrap;gap:4px 8px}
+  .po-nt .t{width:auto}
+  .po-nt .m{flex:1 1 100%;order:3}
+  .po-nt button,.po-nt small.ok{order:2;margin-left:auto}
+  .sv-prow{grid-template-columns:minmax(0,1fr) auto auto auto!important}
+  .sv-prow>:nth-child(2){grid-column:1/-1;order:9}
+  .po-float{top:auto;bottom:calc(76px + env(safe-area-inset-bottom));left:8px;right:8px;width:auto}
+  .po-float .pf-i:nth-child(n+2){display:none}
+  .pf-i em{-webkit-line-clamp:1}
+  .pf-more{align-self:stretch;text-align:center}
+  .podemo{left:auto;right:0;top:38%;bottom:auto;border-radius:12px 0 0 12px}
+  #uiZ{display:none}
+}
+@media (max-width:1024px){
+  .sys-sh{grid-template-columns:minmax(0,1fr) minmax(0,140px) 44px}
+  .sys-sh input,.sys-sh select{min-width:0;width:100%}
+}
+@media (max-width:767.98px){
+  .sys-sh{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}
+}
 </style>
 </head>
 <body>
@@ -1036,8 +1534,8 @@
     <div class="logo ok">QC<i></i></div>
     <div class="sv-ttl"><b><em id="svRole">Supervisor</em></b><small id="svHello"></small></div>
     <nav class="sv-tabs" id="svTabs">
-      <button data-tab="svPlanPg" id="svTabPlan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M9 2v4M15 2v4M8 11h8M8 15h5"/></svg>แผนงานรายวัน</button>
       <button class="on" data-tab="svDash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Dashboard</button>
+      <button data-tab="svPlanPg" id="svTabPlan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M9 2v4M15 2v4M8 11h8M8 15h5"/></svg>แผนงานรายวัน</button>
       <button data-tab="svPartsPg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>พาร์ทงาน</button>
       <button data-tab="svSysPg" id="svTabSys"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>ตั้งค่าระบบ</button>
     </nav>
@@ -1074,7 +1572,7 @@
       <div class="sv-card s2"><h3>จำนวนตรวจรายชั่วโมง <span class="sv-lg"><i class="p"></i>ผ่าน <i class="f"></i>ไม่ผ่าน</span></h3><div id="svHours"></div></div>
       <div class="sv-card"><h3 class="sv-hq">ผู้ตรวจ <span class="sv-ngn b" id="svUsrN"></span></h3><div id="svUsers"></div></div>
       <div class="sv-card s3"><h3 class="sv-hq">เช็คมาสเตอร์ <span class="sv-ngn b" id="svMstN"></span><input class="sv-cf" id="svMstQ" type="search" placeholder="ค้นหา สถานี / ผู้ตรวจ" autocomplete="off"></h3><div id="svMst"></div></div>
-      <div class="sv-card s3"><h3 class="sv-hq">ชิ้นงาน NG <span class="sv-ngn" id="svNgN"></span><input class="sv-cf" id="svNgQ" type="search" placeholder="พิมพ์เลขพาร์ท เช่น 01 หรือ Lot" autocomplete="off"></h3><div id="svNg"></div></div>
+      <div class="sv-card s3"><h3 class="sv-hq">ชิ้นงาน NG <span class="sv-ngn" id="svNgN"></span><button class="ng-folder" data-ngroot="1" title="ภาพ NG เก็บใน Google Drive แยก ปี / เดือน / วัน / พาร์ท · เก็บ 1 ปี">📁 โฟลเดอร์ภาพ NG ›</button><input class="sv-cf" id="svNgQ" type="search" placeholder="พิมพ์เลขพาร์ท เช่น 01 หรือ Lot" autocomplete="off"></h3><div id="svNg"></div></div>
       <div class="sv-card s3"><h3 class="sv-hq">รายการตรวจล่าสุด <span class="sv-ngn b" id="svRecN"></span><input class="sv-cf" id="svRecQ" type="search" placeholder="ค้นหา พาร์ท / #ชิ้น / Lot / ผู้ตรวจ" autocomplete="off"></h3><div id="svRecent"></div></div>
     </div>
   </section>
@@ -1144,6 +1642,7 @@
       <div class="q-row"><button class="q-pm" data-d="-1">−</button><input id="qQty" type="number" inputmode="numeric" min="0" step="1"><button class="q-pm" data-d="1">+</button></div>
       <div class="q-chips"><button data-d="10">+10</button><button data-d="50">+50</button><button data-d="100">+100</button><button data-d="0">ล้าง</button></div>
       <label class="q-urg"><input type="checkbox" id="qUrg"><span>งานด่วน (แทรกเข้ามา)<small>Operator จะเห็นป้าย "ด่วน" และพาร์ทนี้ขึ้นเป็นอันดับแรก</small></span></label>
+      <div class="q-carry hide" id="qCarry"></div>
       <p class="sv-dsub" id="qInfo"></p>
       <div class="sv-err" id="qErr"></div>
       <div class="sv-fbtn"><button class="sv-save" id="qSave">บันทึกจำนวนงาน</button><button class="sv-cancel" id="qCancel">ยกเลิก</button></div>
@@ -1325,6 +1824,20 @@
 </div>
 
 <!-- เลือกพาร์ท -->
+<div class="kp" id="rwDlg">
+  <div class="kpb po-dlg po-wide">
+    <h3 style="margin:0" id="saT"></h3>
+    <p id="saSub" style="margin:4px 0 8px;color:#667085"></p>
+    <div class="po-tool">
+      <div class="po-seg" id="saSeg"></div>
+      <div class="sv-q sv-q2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="saQ" type="search" placeholder="ค้นหาพาร์ท เช่น 05 หรือ 167" autocomplete="off"></div>
+      <div class="po-seg" id="saSort"><button data-s="name">ชื่อ A–Z</button><button data-s="recent">ล่าสุด</button></div>
+      <div class="po-seg" id="saView"><button data-v="card">การ์ด</button><button data-v="table">ตาราง</button></div>
+    </div>
+    <div class="po-list"><div id="saL"></div></div>
+    <div class="kpf" style="margin-top:10px"><button id="saX">ปิด</button></div>
+  </div>
+</div>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="modelSheet">
   <div class="shd"><b>เลือกพาร์ทชิ้นงาน</b><button class="ibtn" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
@@ -1399,6 +1912,14 @@
     <h3>ตรวจหน้าปลายทั้ง 2 ด้าน</h3>
     <p>พาร์ทนี้ยาวบาง ตั้งถ่ายด้วยกล้องไม่ได้<br>ดูหน้าปลายทั้ง 2 ด้านด้วยตา แล้วกดยืนยัน</p>
     <div class="kpf" style="margin-top:16px"><button id="endsNg" style="color:#b42318">✗ มีตำหนิ</button><button class="ok" id="endsOk">✓ ไม่มีตำหนิ</button></div>
+  </div>
+</div>
+<div class="kp" id="opPlanDlg">
+  <div class="kpb opp">
+    <h3 style="margin:0">เลือกแผนที่จะทำ</h3>
+    <p id="oppFor" style="margin:4px 0 10px;color:#667085"></p>
+    <div class="opp-list" id="oppList"></div>
+    <div class="kpf" style="margin-top:10px"><button id="oppX">ปิด</button></div>
   </div>
 </div>
 <div class="kp" id="lotDlg">
@@ -1509,6 +2030,16 @@
   const CAM_RES = { auto: null, '1920x1440': [1920, 1440], '2592x1944': [2592, 1944], '3264x2448': [3264, 2448], '3840x2160': [3840, 2160], '4032x3024': [4032, 3024] };
   let queue = store.get('queue', []);   // ผลตรวจที่ยังส่งขึ้นชีตไม่สำเร็จ
   let hist = store.get('hist', []);
+  const HIST_DAYS = 7;
+  function histSave() {
+    const lim = Date.now() - HIST_DAYS * 864e5, old = hist.filter((h) => h.synced && +new Date(h.t) < lim);
+    if (old.length) {
+      hist = hist.filter((h) => !(h.synced && +new Date(h.t) < lim));
+      try { const nl = store.get('ngLocal', {}); let ch = 0; old.forEach((h) => { if (nl[h.uid]) { delete nl[h.uid]; ch = 1; } if (typeof NG_LOCAL !== 'undefined') delete NG_LOCAL[h.uid]; }); if (ch) store.set('ngLocal', nl); } catch (e) {}
+    }
+    store.set('hist', hist.length > 3000 ? hist.slice(-3000) : hist);
+  }
+  setTimeout(() => { try { histSave(); } catch (e) {} }, 0);
   let retakes = store.get('retakes', 0);
   const M = () => (masterMode ? masterModel() : models.find((m) => m.id === selId) || models[0]);
   const NAMES = { L: 'ความยาว', W: 'ความกว้าง', T: 'ความหนา', F: 'กรอบพิกัด', S: 'ผิวหน้า', E: 'หน้าปลาย' };
@@ -1726,6 +2257,7 @@
 
   // =============== render ===============
   function showStage() {
+    if (!$('c' + cur.view + 'raw')) cur.view = Math.max(1, Math.min(cur.calib ? 1 : cur.step, S()));
     const act = typeof liveActive === 'function' && liveActive();
     ['liveOvl', 'liveBar', 'liveTag'].forEach((x) => $(x).classList.toggle('hide', !act));
     $('liveVid').classList.toggle('hide', !(act && !LIVE.sim)); $('liveSim').classList.toggle('hide', !(act && LIVE.sim));
@@ -1784,7 +2316,7 @@
   const STEP_LBL = ['วางราบ', 'พลิก 90°', 'พลิก 180°', 'พลิก 270°', 'ตั้งขึ้น', 'กลับหัว'];
   $('stepsBox').onclick = (e) => {
     const b = e.target.closest('.step'); if (!b) return;
-    const s = +b.dataset.s;
+    const s = +b.dataset.s; if (!(s >= 1 && s <= RES())) return;
     if (s === RES()) { if (cur.step === RES() && (cur.done || cur.pending)) $('verdict').classList.add('on'); return; }
     cur.view = s; $('verdict').classList.remove('on'); showStage();
   };
@@ -1860,7 +2392,7 @@
     const el = $('roundTag'); if (!el) return;
     const ok = round && round.mid === selId && round.day === today() && !cur.calib;
     const cp = ok ? planFor(opPlan, M()) : null;
-    el.innerHTML = ok ? '<b>ตรวจครั้งที่ ' + round.no + '</b>' + (cp && cp.carry ? ' · <i class="carry-b">งานค้าง · แผน ' + thDay(cp.day) + '</i>' : '') + ' · เริ่ม ' + new Date(round.s).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' น. · ' + esc(shiftOf(Date.now()).name) +
+    el.innerHTML = ok ? '<b>ตรวจครั้งที่ ' + round.no + '</b>' + (cp && cp.carry ? ' · <i class="carry-b">งานค้าง · แผน ' + thDay(cp.day) + '</i>' : '') + (cp && nextPlans(M()).length ? ' <button class="mini" data-a="plans">+' + nextPlans(M()).length + ' แผนอื่น ๆ</button>' : '') + ' · เริ่ม ' + new Date(round.s).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' น. · ' + esc(shiftOf(Date.now()).name) +
       (SYS.lotOn ? ' · Lot <b>' + esc(round.lot || '–') + '</b><button class="mini" data-a="lot">เปลี่ยน Lot</button>' : '') : masterMode ? '<b>เช็คกล้องด้วยมาสเตอร์</b> · ' + esc(SYS.masterName) : '';
   }
 
@@ -1922,7 +2454,7 @@
 
   function resetPiece() {
     if (typeof LIVE !== 'undefined') { LIVE.armed = false; LIVE.holdUntil = 0; LIVE.autoView = false; }
-    Object.assign(cur, { step: 1, p1: null, p2: null, p3: null, p4: null, p5: null, p6: null, endsOk: null, manualT: null, view: 1, mode: 'ana', calib: false, attempts: [], done: false, pending: null, recheckOf: null, surfOkAt: null });
+    Object.assign(cur, { step: 1, p1: null, p2: null, p3: null, p4: null, p5: null, p6: null, endsOk: null, manualT: null, view: 1, mode: 'ana', calib: false, attempts: [], done: false, pending: null, recheckOf: null, surfOkAt: null, t0: null });
     clearShots();
   }
   function clearShots() {
@@ -1939,7 +2471,7 @@
   function startRecheck() {
     const h = hist.find((x) => x.uid === cur.uid);
     if (!cur.done || !h || h.verdict !== 'pass' || h.uid !== hist[hist.length - 1].uid) { toast('ขอตรวจซ้ำได้เฉพาะชิ้นล่าสุดที่ผ่าน'); return; }
-    Object.assign(cur, { recheckOf: { uid: h.uid, n: h.n, t: h.t }, attempts: [], done: false });
+    Object.assign(cur, { recheckOf: { uid: h.uid, n: h.n, t: h.t }, attempts: [], done: false, t0: null });
     nextAttempt(); toast('ขอตรวจซ้ำชิ้นที่ #' + h.n + ' · ถ้าผ่านเหมือนเดิมจะไม่นับเพิ่ม');
   }
   $('resetBtn').onclick = resetPiece;
@@ -1961,6 +2493,7 @@
     $('info').textContent = (tech || '');
     if (cur.calib) return onCalib(r);
     const n = cur.step;
+    if (!(n >= 1 && n <= S())) return;   // ภาพที่เข้ามาหลังครบทุกภาพแล้ว (ชิ้นนี้ได้ผลแล้ว) ไม่ต้องใช้
     cur.view = n; cur.mode = r.ok ? 'ana' : 'raw';
     if (!r.ok) return retake(r.err, r.hint);
     if (n === 1) {
@@ -1990,6 +2523,7 @@
   // หลังถ่ายแต่ละภาพ: ตำหนิผิว (อย่างเดียว) → ถามพนักงานก่อน / จุดอื่นไม่ผ่าน → หยุดวัด / ผ่าน → ไปภาพถัดไป
   function shotDone(n) {
     if (masterMode) return masterShot(n);
+    if (!cur.t0 && !cur.calib) cur.t0 = Date.now();   // เริ่มจับเวลาตรวจชิ้นนี้ที่ภาพแรก
     renderDims();
     if (surfAsk(n)) return;
     advance(n);
@@ -2129,7 +2663,8 @@
       L: pick.L, W: pick.W, T: pick.T, L1: pick.L1, L2: pick.L2, tm: pick.tm, swap: pick.swap, Ls: v2(pick.Ls), Ws: v2(pick.Ws), Ts: v2(pick.Ts), log,
       dL: pick.L != null ? pick.L - m.L.n : null, dW: pick.W != null ? pick.W - m.W.n : null, dT: pick.T != null ? pick.T - m.T.n : null, stopAt: pick.stopAt, sL: m.L, sW: m.W, sT: m.T,
       dent: pick.dent, fill: pick.fill, faces: pick.faces, dentLim: cfg.dent, surf: pick.surf, surfN: pick.surfN, ends: pick.ends, reason: reasonTxt(pick),
-      attempts: A.length, seq, by, Z: cfg.comp ? cfg.Z : null, rms: pick.rms, max: pick.max, synced: false };
+      attempts: A.length, seq, by, Z: cfg.comp ? cfg.Z : null, rms: pick.rms, max: pick.max, synced: false,
+      dur: cur.t0 ? Math.max(1, Math.round((Date.now() - cur.t0) / 1000)) : null };   // เวลาตรวจ (วินาที) ตั้งแต่ภาพแรกจนได้ผลสุดท้าย รวมทุกรอบ
     if (by === 'operator' && verdict === 'fail') rec.reason = 'พนักงานตัดสินไม่ผ่าน (เครื่องมือวัด)';
     const rc = cur.recheckOf;
     if (rc) {   // พนักงานขอตรวจซ้ำ → ใช้เลขชิ้นเดิม และแทนที่ผลเดิม (ไม่นับเป็นชิ้นใหม่)
@@ -2140,7 +2675,7 @@
       if (i >= 0) hist.splice(i, 1, rec); else hist.push(rec);
       cur.recheckOf = null;
     } else hist.push(rec);
-    store.set('hist', hist.slice(-3000));
+    histSave();
     if (!(opPlan && opPlan.live)) roundLocal(rec);
     cur.step = RES(); cur.done = true; cur.pending = null; cur.uid = rec.uid;
     renderSteps(); renderStats(); showStage(); showDimsOf(pick);
@@ -2303,9 +2838,14 @@
     if (b.includes('S')) return arg((p) => (p.surfOk ? -1 : p.surfA || 0));
     return 1;
   }
+  function ngJpeg(o) {   // ย่อไฟล์ภาพ NG: เริ่ม 0.72 แล้วลดทีละขั้นจนไม่เกิน ~110KB (ข้อความยังอ่านชัด)
+    let q = 0.72, b = o.toDataURL('image/jpeg', q).split(',')[1];
+    while (b.length > 150000 && q > 0.45) { q -= 0.09; b = o.toDataURL('image/jpeg', q).split(',')[1]; }
+    return b;
+  }
   function ngImage(rec, a) {
     const n = ngShot(a);
-    let c = $('c' + n + 'ana'); if (!c.width) c = $('c' + n + 'raw'); if (!c.width) return null;
+    let c = $('c' + n + 'ana'); if (!c) return null; if (!c.width) c = $('c' + n + 'raw'); if (!c.width) return null;
     const p = cur['p' + n], pad = 15 * PX_PER_MM;
     let x = 0, y = 0, w = c.width, h = c.height;
     if (c.id.endsWith('ana') && p && p.box) {
@@ -2313,7 +2853,7 @@
       x = Math.max(0, Math.floor(bx.cx - bx.w / 2 - pad)); y = Math.max(0, Math.floor(bx.cy - bx.h / 2 - pad));
       w = Math.min(c.width - x, Math.ceil(bx.w + 2 * pad)); h = Math.min(c.height - y, Math.ceil(bx.h + 2 * pad));
     }
-    const sc = Math.min(1, 1000 / Math.max(w, h)), W = Math.max(480, Math.round(w * sc)), H = Math.round(h * (W / w)), cap = 44;
+    const sc = Math.min(1, 800 / Math.max(w, h)), W = Math.max(480, Math.round(w * sc)), H = Math.round(h * (W / w)), cap = 44;
     const o = document.createElement('canvas'); o.width = W; o.height = H + cap;
     const g = o.getContext('2d');
     g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.drawImage(c, x, y, w, h, 0, 0, W, H);
@@ -2323,7 +2863,7 @@
     g.fillText(('NG · ' + rec.model + ' · ชิ้น #' + rec.n + ' · ภาพ ' + n + '/' + S() + ' · ' + ts).slice(0, 90), 10, H + 14);
     g.font = '13px Sarabun, "Noto Sans Thai", sans-serif';
     g.fillText(String(rec.reason || 'ไม่ผ่าน').slice(0, 110), 10, H + 32);
-    return { shot: n, b64: o.toDataURL('image/jpeg', 0.8).split(',')[1] };
+    return { shot: n, b64: ngJpeg(o) };
   }
   function syncNow() {
     setSync();
@@ -2335,7 +2875,7 @@
       if (ok) {
         queue.shift(); syncErr = '';
         const h = hist.find((x) => x.uid === rec.uid); if (h) { h.synced = true; if (h.img === 'pending') h.img = 'drive'; }
-        saveQueue(); store.set('hist', hist.slice(-3000)); renderStats();
+        saveQueue(); histSave(); renderStats();
         updateVSync(); syncNow(); if (!queue.length) { clearTimeout(window._rjT); window._rjT = setTimeout(() => { try { refreshJob(); } catch (e) {} }, 800); }
       } else if (/SESSION/.test(err || '')) { syncErr = 'หมดเวลาเข้าใช้งาน'; sess = null; store.set('sess', null); setSync(); updateVSync(); showLogin('หมดเวลาเข้าใช้งาน กรุณาเข้าสู่ระบบใหม่ (ข้อมูลที่ค้างจะส่งต่อให้อัตโนมัติ)'); }
       else { syncErr = err || 'ส่งไม่สำเร็จ'; setSync(); updateVSync(); setTimeout(syncNow, 15000); }
@@ -2652,7 +3192,7 @@
           if (sw < 8 || sh < 8) continue;
           const roi = col.roi(new cv.Rect(sx, sy, sw, sh)); cv.imshow(SAMP_CV, roi); roi.delete();
           const o = Object.assign({}, q); delete o.x; delete o.y; delete o.px; delete o.py;
-          samples.push(Object.assign(o, { img: SAMP_CV.toDataURL('image/jpeg', 0.9).split(',')[1] }));
+          samples.push(Object.assign(o, { img: SAMP_CV.toDataURL('image/jpeg', 0.8).split(',')[1] }));
         } catch (e) {}
       }
       return { surfA: spots.length ? spots[0].d : 0, surfN: spots.filter((s) => s.d >= 0.6).length, spots: spots.slice(0, 20), samples, th: Math.round(th), pk: spots.length ? spots[0].pk : 0 };
@@ -3015,10 +3555,11 @@
       const dims = m.L.n + ' × ' + m.W.n + ' × ' + m.T.n;
       const ok = canPick(m), jb = jobOf(m);
       const tag = jb.sent ? '<span class="pk-tag sent">✓ ส่งงานแล้ว · ผ่าน ' + jb.pass + '</span>' : !ok ? '<span class="pk-tag none">' + (masterRequired() && planFor(opPlan, m) ? 'รอเช็คมาสเตอร์' : planReady() ? 'ไม่มีในแผนวันนี้' : 'รอแผนงาน') + '</span>' : jb.qty ? '<span class="pk-tag ' + (jb.rem ? 'plan' : 'done') + '">' + (jb.rem ? 'เรียก ' + jb.qty + ' · เหลือ ' + jb.rem : 'ครบ ' + jb.qty + ' · รอส่งงาน') + '</span>' : m.id === selId && pkChosen ? '<span class="pk-tag last">กำลังตรวจ</span>' : '';
+      const nx = nextPlans(m), tag2 = nx.length && ok ? '<span class="pk-next" data-pp="' + m.id + '">+' + nx.length + ' แผนอื่น ๆ ›</span>' : '';
       const urg = !!(jb.p && jb.p.urgent && !jb.sent), cry = !!(jb.p && jb.p.carry && !jb.sent);
       return '<button class="pk-tile' + (!ok ? ' off' + (jb.sent ? ' done' : '') : m.id === selId ? ' cur' : '') + (urg && ok ? ' urg' : '') + (cry && ok && !urg ? ' carry' : '') + '" data-id="' + m.id + '"' + (!ok ? ' aria-disabled="true"' : '') + '>' +
         '<span class="pk-hd"><span class="pk-name">' + hlTxt(m.name, q) + '</span>' + (urg ? '<i class="urg-b">ด่วน</i>' : '') + (cry ? '<i class="carry-b">งานค้าง · ' + thDay(jb.p.day) + '</i>' : '') + '</span>' +
-        '<span class="pk-dim">' + hlTxt(dims, q) + '</span><span class="pk-tol">L +' + m.L.p + '/−' + m.L.m + ' · W +' + m.W.p + '/−' + m.W.m + ' · T +' + m.T.p + '/−' + m.T.m + '</span>' + tag + '</button>';
+        '<span class="pk-dim">' + hlTxt(dims, q) + '</span><span class="pk-tol">L +' + m.L.p + '/−' + m.L.m + ' · W +' + m.W.p + '/−' + m.W.m + ' · T +' + m.T.p + '/−' + m.T.m + '</span>' + tag + tag2 + '</button>';
     }).join('') : '<div class="pk-empty">ไม่พบพาร์ทที่ค้นหา “' + esc($('pkQ').value.trim()) + '”</div>';
     let note = '';
     if (!planReady()) note = planErr ? '<div class="pk-note"><span>โหลดแผนงานวันนี้ไม่ได้<small>ตรวจสอบอินเทอร์เน็ต แล้วกดโหลดใหม่ · ระหว่างนี้ยังเลือกพาร์ทไม่ได้</small></span><button data-a="reload">↻ โหลดแผนงานใหม่</button></div>'
@@ -3036,8 +3577,40 @@
   $('pkQ').addEventListener('input', renderPicker);
   $('pkQ').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); const t = $('pkGrid').querySelectorAll('.pk-tile'); if (t.length === 1) t[0].click(); else $('pkQ').blur(); } });
   $('pkClr').onclick = () => { $('pkQ').value = ''; renderPicker(); $('pkQ').focus(); };
+  // ----- เลือกแผนที่จะทำ (พาร์ทเดียวกันมีหลายแผนเปิดอยู่ เช่น งานค้าง + แผนวันนี้ / งานด่วน) -----
+  let oppM = null, oppGo = false;
+  function openPlanChooser(pm, go) {
+    oppM = pm; oppGo = go; const cp = planFor(opPlan, pm);
+    const ps = planMatch(opPlan, pm).filter((p) => !p.sub && !p.cancel).sort((a, b) => (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0) || (a.day < b.day ? -1 : 1));
+    $('oppFor').textContent = pm.name + ' · มี ' + ps.length + ' แผนที่ยังไม่ส่งงาน · เลือกได้ ไม่ต้องทำแผนเก่าก่อน';
+    $('oppList').innerHTML = ps.map((p) => {
+      const pass = planPassOf(p, pm), rem = Math.max(0, p.qty - pass);
+      return '<button class="opp-i' + (p === cp ? ' on' : '') + '" data-day="' + p.day + '"><span class="h">' + (p.urgent ? '<i class="urg-b">ด่วน</i>' : '') +
+        (p.day < today() ? '<i class="carry-b">งานค้าง · แผน ' + thDay(p.day) + '</i>' : '<i class="td">แผน' + (p.day === today() ? 'วันนี้' : ' ' + thDay(p.day)) + '</i>') +
+        (p === cp ? '<span class="cur">กำลังทำ</span>' : '') + '</span><span class="s">เรียก ' + p.qty + ' · ผ่าน ' + pass + ' · คงเหลือ ' + rem + (pass ? '' : ' · ยังไม่เข้าตรวจ') + '</span></button>';
+    }).join('');
+    $('opPlanDlg').classList.add('on');
+  }
+  $('oppX').onclick = () => $('opPlanDlg').classList.remove('on');
+  $('opPlanDlg').addEventListener('click', (e) => { if (e.target.id === 'opPlanDlg') $('opPlanDlg').classList.remove('on'); });
+  $('oppList').onclick = (e) => {
+    const b = e.target.closest('.opp-i'); if (!b || !oppM) return;
+    if (!oppGo && cur.attempts.length && !cur.done) { toast('ตรวจชิ้นนี้ให้จบก่อน แล้วค่อยเปลี่ยนแผน'); return; }
+    opPick[oppM.id] = b.dataset.day; store.set('opPick', { day: today(), map: opPick });
+    $('opPlanDlg').classList.remove('on');
+    const p = planFor(opPlan, oppM);
+    toast(oppM.name + ' · ทำ' + (p && p.day < today() ? 'งานค้างแผน ' + thDay(p.day) : 'แผนวันนี้') + (p && p.urgent ? ' (ด่วน)' : ''));
+    tryPick(oppM);
+  };
+  function tryPick(pm) {
+    const sameRound = round && round.mid === pm.id && round.day === today() && round.user === (sess ? sess.name : '');
+    if (SYS.lotOn && !sameRound) { openLot(pm, (lot) => pickPart(pm, lot)); return; }
+    pickPart(pm, null);
+  }
   $('pkGrid').onclick = (e) => {
     if (e.target.closest('[data-a=master]')) { startMaster(); return; }
+    const pp = e.target.closest('.pk-next');
+    if (pp) { const pm = models.find((x) => x.id === pp.dataset.pp); if (pm && canPick(pm)) openPlanChooser(pm, true); return; }
     if (e.target.closest('[data-a=reload]')) { const n = $('pkGrid').querySelector('.pk-note span'); if (n) n.textContent = 'กำลังโหลดแผนงาน…'; refreshJob(); return; }
     const b = e.target.closest('.pk-tile'); if (!b) return;
     const pm = models.find((x) => x.id === b.dataset.id);
@@ -3048,9 +3621,7 @@
         : planReady() ? (pm ? pm.name + ' ' : '') + 'ไม่มีในแผนงานวันนี้ · ติดต่อ Planner ให้เรียกงานก่อน' : 'ยังไม่มีแผนงานวันนี้ · ติดต่อ Planner');
       return;
     }
-    const sameRound = round && round.mid === pm.id && round.day === today() && round.user === (sess ? sess.name : '');
-    if (SYS.lotOn && !sameRound) { openLot(pm, (lot) => pickPart(pm, lot)); return; }
-    pickPart(pm, null);
+    tryPick(pm);
   };
   function pickPart(pm, lot) {
     const wasMid = cur.p1 && !cur.done && selId !== pm.id;   // มีภาพค้างของพาร์ทเดิม
@@ -3088,6 +3659,7 @@
   $('lotCancel').onclick = () => { $('lotDlg').classList.remove('on'); lotCb = null; };
   $('lotIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('lotOk').click(); } });   // เครื่องสแกนส่ง Enter ต่อท้าย
   $('roundTag').addEventListener('click', (e) => {
+    if (e.target.closest('[data-a=plans]')) { openPlanChooser(M(), false); return; }
     if (!e.target.closest('[data-a=lot]')) return;
     if (cur.attempts.length && !cur.done) { toast('ตรวจชิ้นนี้ให้จบก่อน แล้วค่อยเปลี่ยน Lot'); return; }
     openLot(M(), (lot) => { if (round) { round.lot = lot; store.set('round', round); } renderRound(); toast('เปลี่ยนเป็น Lot ' + (lot || '–') + ' แล้ว · ชิ้นต่อไปบันทึกเป็น Lot นี้'); });
@@ -3199,7 +3771,7 @@
   function localRows(day) {
     return hist.filter((h) => ymd(new Date(h.t)) === day).map((h) => ({ day, time: hms(new Date(h.t)), n: h.n, model: h.model, pass: h.verdict === 'pass',
       L: h.L, W: h.W, T: h.T, reason: h.reason || '', attempts: h.attempts || 1, op: h.by === 'operator', user: h.user || '', station: h.station || '',
-      dent: h.dent, surf: h.surf, uid: h.uid, img: h.img ? 'local:' + h.uid : '', lot: h.lot || '', shift: h.shift || '', planDay: h.planDay || '' }));
+      dent: h.dent, surf: h.surf, uid: h.uid, dur: h.dur != null ? h.dur : null, img: h.img ? 'local:' + h.uid : '', lot: h.lot || '', shift: h.shift || '', planDay: h.planDay || '' }));
   }
   // ไม่มีหลังบ้าน (หรือเดโม): ข้อมูลจากเครื่องนี้ (+ ข้อมูลจำลองของเดโม)
   const offRows = (day) => (window.QC_DEMO_DASH ? window.QC_DEMO_DASH(day).map((r) => Object.assign({ day }, r)) : []).concat(localRows(day));
@@ -3242,11 +3814,17 @@
   }
   // แผนที่ Operator ทำอยู่ของพาร์ทนี้: งานค้างเก่าสุดก่อน (ส่งงาน/ยกเลิกแล้ว จึงถึงแผนถัดไป) · ไม่มีงานเปิด = แผนของวันนั้น
   const planMatch = (P, m) => P ? P.plans.filter((p) => p.id === m.id || p.model === m.name) : [];
+  //  ลำดับเริ่มต้น: งานด่วนก่อน แล้วงานเก่าสุด · Operator เลือกแผนเองได้ (กด "แผนอื่น ๆ") จำไว้ทั้งวัน
+  const opPickLoad = () => { const o = store.get('opPick', {}); return o.day === ymd(new Date()) ? o.map || {} : {}; };
+  let opPick = opPickLoad();
   const planFor = (P, m) => {
     const ms = planMatch(P, m); if (!ms.length) return null;
-    const open = ms.filter((p) => !p.sub && !p.cancel).sort((a, b) => a.day < b.day ? -1 : a.day > b.day ? 1 : 0);
+    const open = ms.filter((p) => !p.sub && !p.cancel).sort((a, b) => (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0) || (a.day < b.day ? -1 : a.day > b.day ? 1 : 0));
+    if (P && P === opPlan && opPick[m.id]) { const c = open.find((p) => p.day === opPick[m.id]); if (c) return c; }
     return open[0] || ms.find((p) => p.day === P.day && !p.cancel) || null;
   };
+  // แผนที่ยังเปิดอยู่ของพาร์ทเดียวกัน ที่รอต่อหลังแผนปัจจุบัน (เช่น งานค้าง → แผนวันนี้)
+  const nextPlans = (m) => { const cur0 = planFor(opPlan, m); return cur0 && !cur0.sub ? planMatch(opPlan, m).filter((x) => x !== cur0 && !x.sub && !x.cancel).sort((a, b) => a.day < b.day ? -1 : 1) : []; };
   const planOfDay = (P, m) => planMatch(P, m).find((p) => p.day === P.day && !p.carry) || null;   // Planner: แผนของวันที่เลือก
 
   // =============== Operator: งานที่เรียก / ผ่าน / คงเหลือ / ส่งงาน ===============
@@ -3257,10 +3835,19 @@
       .catch(() => { if (!opPlan || opPlan.day !== today()) { opPlan = null; planErr = true; } })
       .then(() => { renderJob(); if (!$('picker').classList.contains('hide')) renderPicker(); });
   }
+  // อัปเดตแผนงานหน้า Operator อัตโนมัติ (Planner เพิ่ม/แก้จำนวน/ยกเลิก/เรียกงานใหม่) · ทุก 30 วินาทีขณะเปิดหน้าจอ + ทันทีเมื่อกลับมาที่แอป
+  const opScreen = () => !!sess && $('login').classList.contains('hide') && $('sup').classList.contains('hide') && !masterMode;
+  setInterval(() => { if (opScreen() && document.visibilityState === 'visible') refreshJob(); }, 30000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && opScreen()) refreshJob(); });
+  window.addEventListener('storage', (e) => { if (e.key === 'qc5.plans' && opScreen()) refreshJob(); });   // อีกแท็บในเครื่องเดียวกัน (โหมดไม่มีหลังบ้าน)
   // Operator เลือกได้เฉพาะพาร์ทที่ Planner เรียกในวันนี้
   const planReady = () => !!(opPlan && opPlan.day === today());
   //  ส่งงานแล้ว = ปิดงาน เข้าตรวจอีกไม่ได้ (ก่อนส่งตรวจเกินจำนวนเรียกได้) · Planner เพิ่มจำนวนเรียก = เปิดงานใหม่
   const canPick = (m) => { const p = planReady() && planFor(opPlan, m); return !!p && !p.sub && !p.cancel && !masterRequired(); };
+  function planPassOf(p, m) {   // ยอดผ่านของแผน (รวมผลที่ยังไม่ขึ้นชีต)
+    const adj = (r) => (r.verdict === 'pass' ? 1 : 0) - (r.replaces ? 1 : 0);
+    return opPlan && opPlan.live ? (p.pass || 0) + queue.filter((r) => r.model === m.name && (r.planDay || ymd(new Date(r.t))) === p.day).reduce((s, r) => s + adj(r), 0) : localPlanPass(p);
+  }
   function jobOf(m) {
     const p = planFor(opPlan, m), qty = p ? p.qty : 0, d = today();
     const adj = (r) => (r.verdict === 'pass' ? 1 : 0) - (r.replaces ? 1 : 0);   // ยังไม่ขึ้นชีต (ตรวจซ้ำตามคำขอ = แทนที่ชิ้นที่ผ่านเดิม)
@@ -3316,9 +3903,10 @@
     if (id === 'svSysPg' && mgrMode !== 'sup') id = 'svDash';
     if (id === 'svSysPg') sysFill();
     ['svPlanPg', 'svDash', 'svPartsPg', 'svSysPg'].forEach((p) => $(p).classList.toggle('hide', p !== id));
+    if (id === 'svPartsPg') svRenderParts();
     $('svTabs').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.tab === id));
     $('svSet').classList.toggle('on', id === 'svSysPg');
-    if (id === 'svDash') svLoad(); if (id === 'svPlanPg') svPlanLoad();
+    if (id === 'svDash') svLoad('tab'); if (id === 'svPlanPg') svPlanLoad();
   }
   $('svTabs').onclick = (e) => { const b = e.target.closest('button'); if (b) svTab(b.dataset.tab); };
   let svOutArm = 0;
@@ -3340,6 +3928,7 @@
 
   // ----- แดชบอร์ด -----
   function svLoad(manual) {
+    if (manual === 'tab' && svData && svData.day === ($('svDay').value || today()) && Date.now() - (svData.at || 0) < 30000) { svApply(); return; }   // ใช้ข้อมูลเดิม ไม่ต้องดึงใหม่
     if (svLoading) return; svLoading = true;
     const day = $('svDay').value || today();
     if (manual === true) $('svRef').classList.add('spin');
@@ -3347,11 +3936,11 @@
       svLoading = false;
       if (!err) svData = { day, rows: rows || [], plans: plans || [], aux: extra || { masters: store.get('masterLog', []).filter((x) => x.day === day).map((x) => Object.assign({}, x, { time: hms(new Date(x.t)).slice(0, 5) })) } }; $('svRef').classList.remove('spin'); $('svRef').querySelector('span').textContent = 'รีเฟรช';
       if (err) { $('svUpd').innerHTML = '<span style="color:#b42318">โหลดไม่สำเร็จ: ' + esc(err) + '</span>'; return; }
-      svApply();
+      svData.at = Date.now(); svApply();
       $('svUpd').innerHTML = 'อัปเดตล่าสุด <b>' + hms(new Date()) + '</b><br>' + src;
     };
     if (hasBackend()) {
-      api('dashboard', { day, token: sess && sess.token }).then((r) => fin(r.rows || [], r.plans || [], 'จาก Google Sheet', null, { masters: r.masters || [] }))
+      api('dashboard', { day, token: sess && sess.token }).then((r) => { svNgSeenSrv = r.ngSeen || {}; svNgRoot = r.ngRoot || ''; return fin(r.rows || [], r.plans || [], 'จาก Google Sheet', null, { masters: r.masters || [] }); })
         .catch((er) => { const m = String(er && er.message || er); if (/SESSION/.test(m)) { doLogout('หมดเวลาเข้าระบบ กรุณาเข้าใหม่', mgrMode); } fin(null, null, '', m); });
     } else setTimeout(() => fin(offRows(day), plansLocalFull(day), window.QC_DEMO_DASH ? 'ข้อมูลจำลอง (เดโม) + ผลตรวจในเครื่องนี้' : 'ข้อมูลในเครื่องนี้ (ยังไม่ได้เชื่อม Google Sheet)'), 350);
   }
@@ -3426,7 +4015,7 @@
     reason: { t: 'สาเหตุที่ไม่ผ่าน', box: 'svReasons', n: 'svRsN', unit: 'สาเหตุ', foot: '<div class="sv-src">1 ชิ้นอาจมีมากกว่า 1 สาเหตุ</div>' },
     user: { t: 'ผู้ตรวจ', box: 'svUsers', n: 'svUsrN', unit: 'คน' },
     mst: { t: 'เช็คมาสเตอร์', box: 'svMst', q: 'svMstQ', n: 'svMstN', unit: 'รายการ', open: '<div class="sv-mst">', close: '</div>' },
-    rec: { t: 'รายการตรวจ', box: 'svRecent', q: 'svRecQ', n: 'svRecN', unit: 'ชิ้น', open: '<table class="sv-tbl"><tr><th>เวลา</th><th>ชิ้นที่</th><th>พาร์ท</th><th>ผล</th><th>ยาว × กว้าง × หนา</th><th>ผู้ตรวจ</th><th>สาเหตุ</th></tr>', close: '</table>' },
+    rec: { t: 'รายการตรวจ', box: 'svRecent', q: 'svRecQ', n: 'svRecN', unit: 'ชิ้น', open: '<table class="sv-tbl"><tr><th>เวลา</th><th>ชิ้นที่</th><th>พาร์ท</th><th>ผล</th><th>ยาว × กว้าง × หนา</th><th>เวลาตรวจ</th><th>ผู้ตรวจ</th><th>สาเหตุ</th></tr>', close: '</table>' },
     ng: { t: 'ชิ้นงาน NG', box: 'svNg', q: 'svNgQ', n: 'svNgN', unit: 'ชิ้น', open: '<div class="sv-ng">', close: '</div>' }
   };
   const svLists = {};
@@ -3485,6 +4074,12 @@
     if (!c.length) c.push('other');
     return c;
   }
+  const durTxt = (s) => (s == null || s === '' || isNaN(s) ? '–' : s < 60 ? Math.round(s) + ' วิ' : Math.floor(s / 60) + ' น. ' + pad2(Math.round(s % 60)) + ' วิ');
+  function svDurKpi(rows) {   // เวลาเฉลี่ยต่อชิ้น (ภาพแรก → ผลสุดท้าย รวมรอบที่ตรวจซ้ำ)
+    const d = rows.filter((r) => r.dur > 0), avg = (l) => l.reduce((a, r) => a + +r.dur, 0) / l.length;
+    const one = d.filter((r) => (r.attempts || 1) === 1), re = d.filter((r) => r.attempts > 1);
+    return '<div class="sv-kpi t"><small>เวลาเฉลี่ยต่อชิ้น</small><b>' + (d.length ? durTxt(avg(d)) : '–') + '</b><span>' + (d.length ? 'รอบเดียว ' + (one.length ? durTxt(avg(one)) : '–') + ' · ตรวจซ้ำ ' + (re.length ? durTxt(avg(re)) : '–') : 'ยังไม่มีข้อมูลเวลา') + '</span></div>';
+  }
   function svRender(rows, day, plans, allRows, shiftName) {
     rows = rows.slice().sort((a, b) => a.time < b.time ? -1 : a.time > b.time ? 1 : 0);
     const N = rows.length, P = rows.filter((r) => r.pass).length, F = N - P, R = rows.filter((r) => r.attempts > 1).length;
@@ -3494,7 +4089,7 @@
       '<div class="sv-kpi p"><small>ผ่าน</small><b>' + P.toLocaleString() + '</b><span>ชิ้น</span></div>' +
       '<div class="sv-kpi f"><small>ไม่ผ่าน</small><b>' + F.toLocaleString() + '</b><span>ชิ้น</span></div>' +
       '<div class="sv-kpi y"><small>Yield</small><b>' + pct(P, N) + (N ? '<span style="font-size:.5em">%</span>' : '') + '</b><span>ผ่าน ÷ ทั้งหมด</span></div>' +
-      '<div class="sv-kpi r"><small>ต้องตรวจซ้ำ</small><b>' + R.toLocaleString() + '</b><span>ชิ้น · ' + pct(R, N) + (N ? '%' : '') + '</span></div>';
+      '<div class="sv-kpi r"><small>ต้องตรวจซ้ำ</small><b>' + R.toLocaleString() + '</b><span>ชิ้น · ' + pct(R, N) + (N ? '%' : '') + '</span></div>' + svDurKpi(rows);
     const empty = '<div class="sv-empty">ยังไม่มีข้อมูลการตรวจของวันนี้</div>';
     const cnt = countRows(rows), cntDay = countRows(allRows || rows);   // แผนงานนับทั้งวันเสมอ
     // แผน vs ผลจริง
@@ -3542,7 +4137,7 @@
     const rec = rows.slice().reverse(), f2 = (v) => v == null || v === '' ? '–' : (+v).toFixed(2);
     svList('rec', rec.map((r) => ({ q: [r.model, '#' + r.n, r.lot, r.user, r.pass ? 'ผ่าน' : 'ไม่ผ่าน', r.reason].join(' '), html:
       '<tr><td class="m">' + esc(r.time.slice(0, 5)) + '</td><td class="m">#' + esc(r.n) + '</td><td>' + esc(r.model) + (r.lot ? '<br><small style="color:#667085">Lot ' + esc(r.lot) + '</small>' : '') + '</td><td><span class="sv-pill ' + (r.pass ? 'p">ผ่าน' : 'f">ไม่ผ่าน') + '</span>' + (r.attempts > 1 ? ' <small style="color:#b54708">×' + r.attempts + '</small>' : '') + '</td>' +
-      '<td class="m">' + f2(r.L) + ' × ' + f2(r.W) + ' × ' + f2(r.T) + '</td><td>' + esc(r.user || '–') + '</td><td class="r">' + (r.pass ? '' : esc(r.reason) + (r.img ? '<button class="sv-imb" data-ng="' + esc(r.img) + '">🖼 ภาพ</button>' : '')) + '</td></tr>' })), empty);
+      '<td class="m">' + f2(r.L) + ' × ' + f2(r.W) + ' × ' + f2(r.T) + '</td><td class="m dur">' + durTxt(r.dur) + (r.attempts > 1 ? '<small>ตรวจ ' + r.attempts + ' รอบ</small>' : '') + '</td><td>' + esc(r.user || '–') + '</td><td class="r">' + (r.pass ? '' : esc(r.reason) + (r.img || r.imgArc ? ngBtn(r.img, '🖼 ภาพ', 'sv-imb', r) : '')) + '</td></tr>' })), empty);
     // ชิ้นงาน NG ทั้งหมดของวัน (ล่าสุดก่อน) + ปุ่มดูภาพ
     svNgRows = {}; rows.forEach((r) => { if (r.img) svNgRows[r.img] = r; });
     svNgAll = rows.filter((r) => !r.pass).reverse();
@@ -3550,11 +4145,38 @@
   }
   let svNgAll = [];
   function svRenderNg() {
-    svList('ng', svNgAll.map((r) => ({ q: r.model + ' ' + (r.lot || '') + ' #' + r.n, html: '<div class="sv-ngi"><div><b>' + esc(r.model) + ' · #' + esc(r.n) + '</b> · ' + esc(String(r.time).slice(0, 5)) + ' · ' + esc(r.user || '–') + (r.lot ? ' · Lot ' + esc(r.lot) : '') + '<small title="' + esc(r.reason) + '">' + esc(r.reason || 'ไม่ผ่าน') + '</small></div>' +
-      (r.img ? '<button data-ng="' + esc(r.img) + '">🖼 ดูภาพ</button>' : '<button class="no" disabled>ไม่มีภาพ</button>') + '</div>' })), '<div class="sv-empty">ยังไม่มีชิ้นงาน NG' + ($('svShift').value ? 'ใน' + esc($('svShift').value) : 'วันนี้') + '</div>');
+    const ngArcN = svNgAll.filter(ngIsArc).length;
+    setTimeout(() => { const box = document.getElementById('svNg'); if (!box) return; let n = document.getElementById('ngArcNote'); if (!n) { n = document.createElement('div'); n.id = 'ngArcNote'; n.className = 'ng-arcnote'; box.parentNode.insertBefore(n, box.nextSibling); } n.innerHTML = ngArcN ? 'ภาพที่ดูแล้วเกิน 1 ชม. ' + ngArcN + ' ภาพ เอาออกจากหน้านี้แล้ว · ดูได้ที่ปุ่ม 📁 โฟลเดอร์ภาพ NG ด้านบน' : ''; n.classList.toggle('hide', !ngArcN); }, 0);
+    svList('ng', svNgAll.filter((r) => !ngIsArc(r)).map((r) => ({ q: r.model + ' ' + (r.lot || '') + ' #' + r.n, html: '<div class="sv-ngi"><div><b>' + esc(r.model) + ' · #' + esc(r.n) + '</b> · ' + esc(String(r.time).slice(0, 5)) + ' · ' + esc(r.user || '–') + (r.lot ? ' · Lot ' + esc(r.lot) : '') + '<small title="' + esc(r.reason) + '">' + esc(r.reason || 'ไม่ผ่าน') + '</small></div>' +
+      (r.img || r.imgArc ? ngBtn(r.img, '🖼 ดูภาพ', '', r) : '<button class="no" disabled>ไม่มีภาพ</button>') + '</div>' })), '<div class="sv-empty">ยังไม่มีชิ้นงาน NG' + ($('svShift').value ? 'ใน' + esc($('svShift').value) : 'วันนี้') + '</div>');
   }
   // ----- ดูภาพ NG (Supervisor / Planner) -----
-  let svNgRows = {};
+  let svNgRoot = '', svNgRows = {}, svNgSeenSrv = {}, NG_SEEN = store.get('ngSeen', {});
+  const ngSeenOf = (k) => svNgSeenSrv[k] || NG_SEEN[k] || null;
+  const NG_ARC_MS = 3600e3;   // ดูแล้วเกิน 1 ชม. → เอาออกจากระบบ เก็บไว้แค่ในโฟลเดอร์ Drive
+  const ngNow = () => { try { return poNow(); } catch (e) { return Date.now(); } };
+  function ngFolderTxt(t) { const d = new Date(t || Date.now()), y = d.getFullYear(), m = d.getMonth(); return 'QC Station – ภาพชิ้นงาน NG / ' + y + ' / ' + y + '-' + pad2(m + 1) + ' ' + ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'][m] + ' / ' + ymd(d); }
+  function ngDropLocal(k) {   // ลบภาพสำรองในเครื่อง (ภาพจริงอยู่ในโฟลเดอร์ Drive แล้ว) → เครื่องไม่หนัก
+    if (!k || k.indexOf('local:') !== 0) return; const u = k.slice(6);
+    if (NG_LOCAL[u]) delete NG_LOCAL[u];
+    const nl = store.get('ngLocal', {}); if (nl[u]) { delete nl[u]; store.set('ngLocal', nl); }
+  }
+  function ngIsArc(r) { if (!r) return false; if (r.imgArc) return true; const s = r.img && ngSeenOf(r.img); return !!(s && s.t && ngNow() - s.t >= NG_ARC_MS); }
+  function ngBtn(k, txt, cls, r) {
+    const s = ngSeenOf(k);
+    if (ngIsArc(r || { img: k })) { ngDropLocal(k); return ''; }   // ดูแล้วเกิน 1 ชม. → ไม่แสดงในระบบ (ดูในโฟลเดอร์ Drive)
+    return '<button class="' + (cls || '') + (s ? ' ng-seen' : '') + '" data-ng="' + esc(k) + '">' + (s ? '✓ ดูแล้ว<small>' + esc(s.by || '') + (s.t ? ' · ' + hhmm(s.t) + ' น.' : '') + '</small>' : txt) + '</button>';
+  }
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-ngroot]')) return;
+    if (svNgRoot) { window.open(svNgRoot, '_blank', 'noopener'); return; }
+    toast('ยังไม่ได้ลิงก์โฟลเดอร์ภาพ NG · กดรีเฟรช Dashboard แล้วลองใหม่');
+  });
+  function ngMarkSeen(k) {   // บันทึกว่าเปิดดูแล้ว (หลังบ้านบันทึกให้เองตอนเปิดภาพ)
+    if (!ngSeenOf(k)) { NG_SEEN[k] = { by: sess ? sess.name : '', t: ngNow() }; const ks = Object.keys(NG_SEEN); if (ks.length > 500) ks.slice(0, ks.length - 500).forEach((x) => delete NG_SEEN[x]); store.set('ngSeen', NG_SEEN); }
+    try { svApply(); } catch (e) {}   // วาดรายการใหม่ (รวมใน popup "ดูทั้งหมด")
+    document.querySelectorAll('[data-ng]').forEach((b) => { if (b.dataset.ng === k && !b.classList.contains('ng-seen')) b.outerHTML = ngBtn(k, '', b.classList.contains('sv-imb') ? 'sv-imb' : ''); });
+  }
   const NG_LOCAL = {};   // ภาพที่ถ่ายในเครื่องนี้ (โหมดเดโม/ยังไม่มีหลังบ้าน)
   function openNg(key) {
     const r = svNgRows[key] || {};
@@ -3563,7 +4185,7 @@
     $('ngIm').textContent = 'กำลังโหลดภาพ…'; $('ngDl').classList.add('off'); $('ngDlg').classList.add('on');
     const show = (b64) => {
       const src = 'data:image/jpeg;base64,' + b64;
-      $('ngIm').innerHTML = '<img alt="ภาพชิ้นงาน NG" src="' + src + '">';
+      $('ngIm').innerHTML = '<img alt="ภาพชิ้นงาน NG" src="' + src + '">'; ngMarkSeen(key);
       $('ngDl').href = src; $('ngDl').download = ((r.model || 'NG') + '_ชิ้น' + (r.n || '') + '.jpg').replace(/\s+/g, '_'); $('ngDl').classList.remove('off');
     };
     if (key.indexOf('local:') === 0) {
@@ -3581,10 +4203,14 @@
   $('ngDlg').addEventListener('click', (e) => { if (e.target.id === 'ngDlg') ngClose(); });
   $('svRef').onclick = () => svLoad(true);
   $('svDay').onchange = svLoad;
+  document.addEventListener('visibilitychange', () => {   // กลับมาเปิดหน้าจอ: ถ้าข้อมูลเก่าเกิน 1 นาที อัปเดตทันที
+    if (document.visibilityState !== 'visible' || !$('svAuto').checked || $('sup').classList.contains('hide') || $('svDash').classList.contains('hide')) return;
+    if (!svData || Date.now() - (svData.at || 0) > 60000) svLoad();
+  });
   $('svToday').onclick = () => { $('svDay').value = today(); svLoad(); };
   $('svAuto').onchange = () => {
     clearInterval(svTimer); svTimer = 0;
-    if ($('svAuto').checked) { svTimer = setInterval(() => { if (!$('sup').classList.contains('hide') && !$('svDash').classList.contains('hide')) svLoad(); }, 60000); toast('จะอัปเดตทุก 1 นาที'); }
+    if ($('svAuto').checked) { svTimer = setInterval(() => { if (document.visibilityState === 'visible' && !$('sup').classList.contains('hide') && !$('svDash').classList.contains('hide')) svLoad(); }, 60000); toast('จะอัปเดตทุก 1 นาที'); }
   };
 
   // ----- แผนงานรายวัน (Planner) -----
@@ -3592,6 +4218,12 @@
     const day = $('svPDay').value || today();
     $('svPSum').textContent = 'กำลังโหลด…';
     fetchPlan(day).then((P) => { svPlan = P; svPlanRender(); }).catch((er) => { $('svPSum').textContent = 'โหลดไม่สำเร็จ: ' + (er && er.message || er); });
+  }
+  function svPlanTile(m) {
+      const p = planOfDay(svPlan, m), ps = p && p.pass != null ? p.pass : ((svPlan.counts || {})[m.name] || {}).pass || 0;
+      return '<button class="pl-t' + (p ? ' has' : '') + (p && p.urgent ? ' urg' : '') + '" data-id="' + esc(m.id) + '"><span class="pl-hd"><b>' + esc(m.name) + '</b>' + (p && p.urgent ? '<i class="urg-b">ด่วน</i>' : '') + (p && p.sub ? '<em>✓ ส่งแล้ว</em>' : p && p.cancel ? '<em>ยกเลิกแล้ว</em>' : '') + '</span><span class="d">' + m.L.n + ' × ' + m.W.n + ' × ' + m.T.n + '</span>' +
+        (p ? '<span class="q">' + p.qty.toLocaleString() + '<small>ชิ้น</small></span><div class="pr"><i style="width:' + Math.min(100, ps / p.qty * 100) + '%"></i></div><span class="s">ผ่านแล้ว ' + ps + ' · คงเหลือ ' + Math.max(0, p.qty - ps) + '</span>'
+          : '<span class="q none">+ แตะเพื่อกรอกจำนวน</span>') + '</button>';
   }
   function svPlanRender() {
     if (!svPlan) return;
@@ -3603,12 +4235,14 @@
     $('svPSum').innerHTML = svPlan.day === today() ? 'วันนี้' : svPlan.day;
     $('svPSum').innerHTML += ' · เรียกงาน <b>' + own.length + '</b> พาร์ท รวม <b>' + tot.toLocaleString() + '</b> ชิ้น' + (nu ? ' · <span class="urg-b">ด่วน ' + nu + '</span>' : '') + (carry.length ? ' · <span class="carry-b">งานค้าง ' + carry.length + '</span>' : '');
     carryBox('carryP', carry, mgrMode === 'pln');
-    $('svPlanList').innerHTML = list.map((m) => {
-      const p = planOfDay(svPlan, m), ps = p && p.pass != null ? p.pass : ((svPlan.counts || {})[m.name] || {}).pass || 0;
-      return '<button class="pl-t' + (p ? ' has' : '') + (p && p.urgent ? ' urg' : '') + '" data-id="' + esc(m.id) + '"><span class="pl-hd"><b>' + esc(m.name) + '</b>' + (p && p.urgent ? '<i class="urg-b">ด่วน</i>' : '') + (p && p.sub ? '<em>✓ ส่งแล้ว</em>' : p && p.cancel ? '<em>ยกเลิกแล้ว</em>' : '') + '</span><span class="d">' + m.L.n + ' × ' + m.W.n + ' × ' + m.T.n + '</span>' +
-        (p ? '<span class="q">' + p.qty.toLocaleString() + '<small>ชิ้น</small></span><div class="pr"><i style="width:' + Math.min(100, ps / p.qty * 100) + '%"></i></div><span class="s">ผ่านแล้ว ' + ps + ' · คงเหลือ ' + Math.max(0, p.qty - ps) + '</span>'
-          : '<span class="q none">+ แตะเพื่อกรอกจำนวน</span>') + '</button>';
-    }).join('') || '<div class="sv-empty">ไม่พบพาร์ทที่ค้นหา</div>';
+    if (q) $('svPlanList').innerHTML = list.map(svPlanTile).join('') || '<div class="sv-empty">ไม่พบพาร์ทที่ค้นหา</div>';
+    else {
+      const has = list.filter((m) => planOfDay(svPlan, m));
+      const add = mgrMode === 'pln' ? '<button class="row-add" data-rowall="plan-add"><b>+</b><span>เพิ่มแผนให้พาร์ทอื่น</span><small>' + (models.length - has.length) + ' พาร์ทยังไม่มีแผน · ค้นหาแล้วแตะเพื่อกรอก</small></button>' : '';
+      const items = has.length ? has.map(svPlanTile) : ['<div class="row-none">ยังไม่มีแผนงาน' + (svPlan.day === today() ? 'วันนี้' : 'วันที่เลือก') + (mgrMode === 'pln' ? '<small>กด "+ เพิ่มแผนให้พาร์ทอื่น" เพื่อเรียกงาน</small>' : '') + '</div>'];
+      svRowFit($('svPlanList'), items, add, (n) => '<button class="row-more" data-rowall="plan"><b>+' + n + '</b><span>ดูทั้งหมด (' + has.length + ') ›</span><small>พาร์ทที่มีแผน' + (svPlan.day === today() ? 'วันนี้' : '') + '</small></button>');
+    }
+    if ($('rwDlg').classList.contains('on') && rwMode === 'plan') rwRender();
   }
   $('svPDay').onchange = svPlanLoad;
   $('svPToday').onclick = () => { $('svPDay').value = today(); svPlanLoad(); };
@@ -3635,19 +4269,41 @@
     $('qDims').textContent = qModel.L.n + ' × ' + qModel.W.n + ' × ' + qModel.T.n + ' mm';
     $('qQty').value = p ? p.qty : ''; $('qErr').textContent = ''; $('qUrg').checked = !!(p && p.urgent);
     $('qInfo').textContent = p && p.cancel ? 'แผนนี้ถูกยกเลิกแล้ว · ใส่จำนวนเพื่อเปิดงานอีกครั้ง' : p ? 'ผ่านแล้ว ' + ps + ' ชิ้น' + (p.sub ? ' · ส่งงานแล้ว (ถ้าเพิ่มจำนวน Operator จะตรวจต่อได้)' : '') + (p.by ? ' · กรอกโดย ' + p.by : '') : 'ยังไม่มีแผนของพาร์ทนี้';
+    // เตือนเมื่อเรียกพาร์ทที่ยังมีงานค้าง (ยังไม่ส่งงาน): เลือกสร้างแผนใหม่ หรือเพิ่มเข้าแผนเดิม
+    qCarry = p && !p.cancel ? [] : svPlan.plans.filter((x) => x.carry && !x.sub && !x.cancel && x.day < svPlan.day && (x.id === qModel.id || x.model === qModel.name))
+      .sort((a, b) => a.day < b.day ? 1 : -1).slice(0, 3);
+    $('qCarry').classList.toggle('hide', !qCarry.length);
+    $('qCarry').innerHTML = !qCarry.length ? '' : '<b class="t">⚠ พาร์ทนี้ยังมีงานค้าง ' + qCarry.length + ' แผน (ยังไม่ส่งงาน)</b><p class="ls">' +
+      qCarry.map((x) => 'แผน ' + thDay(x.day) + ' · เรียก ' + x.qty + ' · ผ่านแล้ว ' + (x.pass || 0)).join('<br>') + '</p>' +
+      '<label><input type="radio" name="qcm" value="new"><span>สร้างแผนใหม่ ' + (svPlan.day === today() ? 'วันนี้' : thDay(svPlan.day)) + '<small>งานเข้ามาเพิ่ม · ปกติ Operator ทำงานค้างก่อน ถ้าต้องให้ทำแผนใหม่ก่อน ให้ติ๊ก งานด่วน ด้านบน</small></span></label>' +
+      qCarry.map((x, i) => '<label><input type="radio" name="qcm" value="' + i + '"><span>เพิ่มเข้าแผนเดิม ' + thDay(x.day) + '<small>แก้จำนวนคำสั่งเดิม · เดิม ' + x.qty + ' ชิ้น → รวมเป็น <b class="qsum" data-q="' + x.qty + '">' + x.qty + '</b> ชิ้น</small></span></label>').join('');
+    qSum();
     $('svQtyDlg').classList.add('on'); setTimeout(() => $('qQty').focus(), 80);
   };
+  let qCarry = [];
+  function qSum() { const v = parseInt($('qQty').value, 10) || 0; document.querySelectorAll('#qCarry .qsum').forEach((e) => { e.textContent = (+e.dataset.q + v).toLocaleString(); }); }
+  $('qQty').addEventListener('input', qSum);
   document.querySelectorAll('#svQtyDlg .q-pm, #svQtyDlg .q-chips button').forEach((b) => b.onclick = () => {
     const d = +b.dataset.d, v = parseInt($('qQty').value, 10) || 0;
     $('qQty').value = d === 0 && !b.classList.contains('q-pm') ? '' : Math.max(0, v + d);
+    qSum();
   });
   $('qCancel').onclick = () => $('svQtyDlg').classList.remove('on');
   $('qQty').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('qSave').click(); } });
   $('qSave').onclick = () => {
     const raw = $('qQty').value.trim(), v = raw === '' ? 0 : Number(raw);
     if (!Number.isInteger(v) || v < 0 || v > 100000) { $('qErr').textContent = 'กรอกจำนวนเป็นจำนวนเต็ม 0 – 100,000'; return; }
+    const urg = $('qUrg').checked, sel = document.querySelector('#qCarry input[name=qcm]:checked');
+    if (qCarry.length && v > 0 && !sel) { $('qErr').textContent = 'พาร์ทนี้มีงานค้าง · เลือกก่อนว่าจะสร้างแผนใหม่ หรือเพิ่มเข้าแผนเดิม'; return; }
+    const tgt = qCarry.length && v > 0 && sel.value !== 'new' ? qCarry[+sel.value] : null;
     $('qSave').disabled = true; $('qSave').textContent = 'กำลังบันทึก…';
-    const urg = $('qUrg').checked;
+    if (tgt) {   // เพิ่มเข้าแผนเดิม (วันที่ของแผนเดิม · จำนวนรวม)
+      savePlanItem(tgt.day, qModel, tgt.qty + v, tgt.urgent || urg).then(() => {
+        $('svQtyDlg').classList.remove('on'); toast(qModel.name + ' · เพิ่มเข้าแผนเดิม ' + thDay(tgt.day) + ' +' + v + ' รวม ' + (tgt.qty + v) + ' ชิ้น'); svPlanLoad();
+      }).catch((er) => { $('qErr').textContent = 'บันทึกไม่สำเร็จ: ' + (er && er.message || er); })
+        .finally(() => { $('qSave').disabled = false; $('qSave').textContent = 'บันทึกจำนวนงาน'; });
+      return;
+    }
     savePlanItem(svPlan.day, qModel, v, urg).then(() => {
       $('svQtyDlg').classList.remove('on'); toast(v ? qModel.name + ' · เรียกงาน ' + v + ' ชิ้น' + (urg ? ' · ด่วน' : '') : 'ยกเลิกแผนของ ' + qModel.name + ' แล้ว'); svPlanLoad();
     }).catch((er) => { $('qErr').textContent = 'บันทึกไม่สำเร็จ: ' + (er && er.message || er); })
@@ -3665,7 +4321,7 @@
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = name;
     document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   }
-  const CSV_LOCAL_H = ['วันที่', 'เวลาตรวจ', 'ชิ้นที่', 'พาร์ท', 'ผล', 'ยาว (mm)', 'กว้าง (mm)', 'หนา (mm)', 'หลุดกรอบพิกัด (mm)', 'ตำหนิผิวใหญ่สุด (mm)', 'สาเหตุไม่ผ่าน', 'จำนวนครั้งที่ตรวจ', 'ตัดสินโดย', 'ผู้ตรวจ', 'สถานี', 'Lot', 'กะ'];
+  const CSV_LOCAL_H = ['วันที่', 'เวลาตรวจ', 'ชิ้นที่', 'พาร์ท', 'ผล', 'ยาว (mm)', 'กว้าง (mm)', 'หนา (mm)', 'หลุดกรอบพิกัด (mm)', 'ตำหนิผิวใหญ่สุด (mm)', 'สาเหตุไม่ผ่าน', 'จำนวนครั้งที่ตรวจ', 'ตัดสินโดย', 'ผู้ตรวจ', 'สถานี', 'Lot', 'กะ', 'เวลาตรวจ (วินาที)'];
   const f2c = (v) => v == null || v === '' ? '' : (+v).toFixed(2);
   function summaryRows(norm, plans) {
     const key = {}, add = (d, m) => key[d + '|' + m] || (key[d + '|' + m] = { d, m, plan: null, t: 0, p: 0, f: 0, rt: 0, size: 0, dent: 0, surf: 0, ends: 0, op: 0 });
@@ -3738,7 +4394,7 @@
       for (let d = from; d <= to; d = addDay(d, 1)) { norm = norm.concat(offRows(d)); plans = plans.concat(plansLocal(d).map((p) => Object.assign({ day: d }, p))); }
       norm = norm.filter((r) => okP(r.model)); plans = plans.filter((p) => okP(p.model));
       if (kind === 'sum') return fin(summaryRows(norm, plans), norm.length);
-      const rows = norm.filter((r) => kind === 'all' || (kind === 'pass') === r.pass).map((r) => [r.day, r.time, r.n, r.model, r.pass ? 'ผ่าน' : 'ไม่ผ่าน', f2c(r.L), f2c(r.W), f2c(r.T), f2c(r.dent), f2c(r.surf), r.reason, r.attempts, r.op ? 'พนักงาน (เครื่องมือวัด)' : 'อัตโนมัติ', r.user, r.station, r.lot || '', r.shift || '']);
+      const rows = norm.filter((r) => kind === 'all' || (kind === 'pass') === r.pass).map((r) => [r.day, r.time, r.n, r.model, r.pass ? 'ผ่าน' : 'ไม่ผ่าน', f2c(r.L), f2c(r.W), f2c(r.T), f2c(r.dent), f2c(r.surf), r.reason, r.attempts, r.op ? 'พนักงาน (เครื่องมือวัด)' : 'อัตโนมัติ', r.user, r.station, r.lot || '', r.shift || '', r.dur != null ? r.dur : '']);
       fin([CSV_LOCAL_H].concat(rows), rows.length);
     }
   }
@@ -3747,10 +4403,11 @@
   function svRenderParts() {
     const q = $('svQ').value.trim().toLowerCase().replace(/\s+/g, '');
     const list = models.filter((m) => !q || pkHay(m).includes(q));
-    $('svPMeta').textContent = (q ? 'พบ ' + list.length + ' จาก ' : 'ทั้งหมด ') + models.length + ' พาร์ท · แตะการ์ดเพื่อแก้ไข';
-    $('svPList').innerHTML = list.map((m) => '<button class="sv-pc' + (svEdit === m.id ? ' on' : '') + '" data-id="' + esc(m.id) + '"><b>' + esc(m.name) + '</b>' +
-      '<span class="d">' + m.L.n + ' × ' + m.W.n + ' × ' + m.T.n + '</span><small>L +' + m.L.p + '/−' + m.L.m + ' · W +' + m.W.p + '/−' + m.W.m + ' · T +' + m.T.p + '/−' + m.T.m + '</small>' +
-      (m.ends === 'manual' ? '<em>หน้าปลาย: ดูด้วยตา</em>' : '') + '</button>').join('') || '<div class="sv-empty">ไม่พบพาร์ทที่ค้นหา</div>';
+    if (svEdit && (!svTouch[svEdit] || Date.now() - svTouch[svEdit] > 60e3)) { svTouch[svEdit] = Date.now(); store.set('partTouch', svTouch); }
+    $('svPMeta').textContent = q ? 'พบ ' + list.length + ' จาก ' + models.length + ' พาร์ท · แตะการ์ดเพื่อแก้ไข' : 'ทั้งหมด ' + models.length + ' พาร์ท · แถวนี้แสดงพาร์ทที่ปักหมุด ★ และใช้/แก้ไขล่าสุด · แตะการ์ดเพื่อแก้ไข';
+    if (q) $('svPList').innerHTML = list.map(svPartTile).join('') || '<div class="sv-empty">ไม่พบพาร์ทที่ค้นหา</div>';
+    else svRowFit($('svPList'), svPartsRow().map(svPartTile), '', (n) => '<button class="row-more" data-rowall="parts"><b>+' + n + '</b><span>ดูทั้งหมด (' + models.length + ') ›</span><small>ค้นหา · กรอง · เรียงลำดับ</small></button>');
+    if ($('rwDlg').classList.contains('on') && rwMode === 'parts') rwRender();
   }
   const SVF = ['L', 'W', 'T'];
   function svFill(m) {
@@ -3846,6 +4503,106 @@
   $('pkBack').onclick = goBack;
   try { history.pushState({ qc: 1 }, ''); window.addEventListener('popstate', () => { goBack(); try { history.pushState({ qc: 1 }, ''); } catch (e) {} }); } catch (e) {}
 
+
+  // =============== Planner / Supervisor: แผนงานรายวัน + พาร์ทงาน แสดง 1 แถว + "ดูทั้งหมด" ===============
+  //  (หน้าเลือกพาร์ทของ QC ไม่เปลี่ยน) · พิมพ์ค้นหา = แสดงทุกพาร์ทที่ตรงบนหน้าเลย
+  function svRowFit(el, items, extra, moreTile) {
+    el.innerHTML = '';
+    const cols = Math.max(1, (getComputedStyle(el).gridTemplateColumns || '').split(' ').filter((x) => x && x !== 'none').length);
+    const ex = extra ? 1 : 0;
+    if (items.length + ex <= cols) { el.innerHTML = items.join('') + (extra || ''); return; }
+    const k = Math.max(0, cols - ex - 1);
+    el.innerHTML = items.slice(0, k).join('') + moreTile(items.length - k) + (extra || '');
+  }
+  // ----- พาร์ทงาน: ปักหมุด ⭐ + ใช้/แก้ไขล่าสุด -----
+  let svPins = store.get('partPins', {}), svTouch = store.get('partTouch', {});
+  const svIsPin = (m) => !!svPins[m.id];
+  function svLastUse() { const o = {}; hist.forEach((h) => { if (!o[h.model] || h.t > o[h.model]) o[h.model] = h.t; }); return o; }
+  const svRecent = (m, lu) => Math.max(svTouch[m.id] || 0, (lu || {})[m.name] || 0);
+  function svPartsRow() {
+    const lu = svLastUse(), cur = svEdit && models.find((m) => m.id === svEdit);
+    const rest = models.filter((m) => m !== cur).sort((a, b) => svIsPin(b) - svIsPin(a) || svRecent(b, lu) - svRecent(a, lu) || (a.name < b.name ? -1 : 1));
+    return (cur ? [cur] : []).concat(rest);
+  }
+  function svPartTile(m) {
+    return '<button class="sv-pc' + (svEdit === m.id ? ' on' : '') + (svIsPin(m) ? ' pinned' : '') + '" data-id="' + esc(m.id) + '"><span class="pin" data-pin="' + esc(m.id) + '" title="ปักหมุด">' + (svIsPin(m) ? '★' : '☆') + '</span><b>' + esc(m.name) + '</b>' +
+      '<span class="d">' + m.L.n + ' × ' + m.W.n + ' × ' + m.T.n + '</span><small>L +' + m.L.p + '/−' + m.L.m + ' · W +' + m.W.p + '/−' + m.W.m + ' · T +' + m.T.p + '/−' + m.T.m + '</small>' +
+      (m.ends === 'manual' ? '<em>หน้าปลาย: ดูด้วยตา</em>' : '') + '</button>';
+  }
+  document.addEventListener('click', (e) => {   // ปักหมุด/เลิกปักหมุด (ไม่เปิดฟอร์มแก้ไข)
+    const p = e.target.closest('[data-pin]'); if (!p) return;
+    e.stopPropagation(); e.preventDefault();
+    const id = p.dataset.pin; if (svPins[id]) delete svPins[id]; else svPins[id] = Date.now();
+    store.set('partPins', svPins); svRenderParts(); toast(svPins[id] ? 'ปักหมุดแล้ว · แสดงในแถวแรกเสมอ' : 'เลิกปักหมุดแล้ว');
+  }, true);
+  // ----- popup "ดูทั้งหมด" (แผนงาน / พาร์ทงาน) -----
+  let rwMode = '', rwF = '', rwSort = 'name', rwView = 'card';
+  const SA_F = {
+    plan: [['has', 'มีแผน'], ['none', 'ยังไม่มีแผน'], ['all', 'ทั้งหมด']],
+    parts: [['all', 'ทั้งหมด'], ['pin', '★ ปักหมุด'], ['manual', 'หน้าปลายดูด้วยตา'], ['noplan', 'ไม่มีในแผนวันนี้']],
+  };
+  function rwOpen(mode, f) {
+    rwMode = mode; rwF = f || SA_F[mode][0][0]; $('saQ').value = '';
+    $('saSort').classList.toggle('hide', mode !== 'parts'); $('saView').classList.toggle('hide', mode !== 'parts');
+    rwRender(); $('rwDlg').classList.add('on'); setTimeout(() => $('saQ').focus(), 60);
+  }
+  function rwRender() {
+    const q = $('saQ').value.trim().toLowerCase().replace(/\s+/g, ''), mode = rwMode;
+    $('saSeg').innerHTML = SA_F[mode].map((x) => '<button data-f="' + x[0] + '"' + (x[0] === rwF ? ' class="on"' : '') + '>' + x[1] + '</button>').join('');
+    $('saSort').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.s === rwSort));
+    $('saView').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === rwView));
+    let list = models.filter((m) => !q || pkHay(m).includes(q));
+    if (mode === 'plan') {
+      const P = svPlan; if (!P) return;
+      if (rwF === 'has') list = list.filter((m) => planOfDay(P, m)); else if (rwF === 'none') list = list.filter((m) => !planOfDay(P, m));
+      const rk = (m) => { const p = planOfDay(P, m); return p && p.urgent ? 0 : p ? 1 : 2; };
+      list.sort((a, b) => rk(a) - rk(b) || (a.name < b.name ? -1 : 1));
+      $('saT').textContent = (rwF === 'none' ? 'เพิ่มแผนให้พาร์ทอื่น' : 'แผนงาน') + ' · ' + (P.day === today() ? 'วันนี้' : thDay(P.day)) + ' (' + list.length + ' พาร์ท)';
+      $('saSub').textContent = mgrMode === 'pln' ? 'แตะพาร์ทเพื่อกรอกจำนวนงาน · ใส่ 0 เพื่อยกเลิกแผน' : 'ดูอย่างเดียว · การเรียกงาน / แก้ไขทำที่ Planner';
+      $('saL').className = 'sv-plist pl-list sa-list';
+      $('saL').innerHTML = list.map(svPlanTile).join('') || '<div class="sv-empty">ไม่พบพาร์ท</div>';
+      return;
+    }
+    const lu = svLastUse(), P = svPlan && svPlan.day === today() ? svPlan : null;
+    if (rwF === 'pin') list = list.filter(svIsPin);
+    if (rwF === 'manual') list = list.filter((m) => m.ends === 'manual');
+    if (rwF === 'noplan') list = list.filter((m) => !(P && planOfDay(P, m)));
+    list.sort(rwSort === 'recent' ? (a, b) => svRecent(b, lu) - svRecent(a, lu) || (a.name < b.name ? -1 : 1) : (a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+    $('saT').textContent = 'พาร์ทงานทั้งหมด (' + list.length + ' จาก ' + models.length + ')';
+    $('saSub').textContent = 'แตะพาร์ทเพื่อแก้ไข · แตะ ☆ เพื่อปักหมุดให้อยู่แถวแรก';
+    if (rwView === 'table') {
+      $('saL').className = 'sa-list';
+      $('saL').innerHTML = list.length ? '<div class="po-wrap"><table class="po-tbl sa-tbl"><tr><th></th><th>พาร์ท</th><th>ยาว</th><th>กว้าง</th><th>หนา</th><th>หน้าปลาย</th><th>ใช้/แก้ไขล่าสุด</th></tr>' + list.map((m) => { const t = svRecent(m, lu);
+        return '<tr class="sa-row' + (svEdit === m.id ? ' on' : '') + '" data-id="' + esc(m.id) + '"><td><span class="pin' + (svIsPin(m) ? ' on' : '') + '" data-pin="' + esc(m.id) + '">' + (svIsPin(m) ? '★' : '☆') + '</span></td><td><b>' + esc(m.name) + '</b></td>' +
+          ['L', 'W', 'T'].map((k) => '<td class="n">' + m[k].n + ' <small>+' + m[k].p + '/−' + m[k].m + '</small></td>').join('') + '<td>' + (m.ends === 'manual' ? 'ดูด้วยตา' : 'กล้อง') + '</td><td><small>' + (t ? thDay(ymd(new Date(t))) + ' ' + hhmm(t) : '–') + '</small></td></tr>'; }).join('') + '</table></div>' : '<div class="sv-empty">ไม่พบพาร์ท</div>';
+    } else {
+      $('saL').className = 'sv-plist sa-list';
+      $('saL').innerHTML = list.map(svPartTile).join('') || '<div class="sv-empty">ไม่พบพาร์ท</div>';
+    }
+  }
+  $('saQ').addEventListener('input', rwRender);
+  $('saSeg').onclick = (e) => { const b = e.target.closest('button'); if (b) { rwF = b.dataset.f; rwRender(); } };
+  $('saSort').onclick = (e) => { const b = e.target.closest('button'); if (b) { rwSort = b.dataset.s; rwRender(); } };
+  $('saView').onclick = (e) => { const b = e.target.closest('button'); if (b) { rwView = b.dataset.v; rwRender(); } };
+  $('saX').onclick = () => $('rwDlg').classList.remove('on');
+  $('rwDlg').addEventListener('click', (e) => { if (e.target.id === 'rwDlg') $('rwDlg').classList.remove('on'); });
+  $('saL').onclick = (e) => {
+    if (rwMode === 'plan') {
+      const b = e.target.closest('.pl-t'); if (!b) return;
+      if (mgrMode === 'pln') $('rwDlg').classList.remove('on');
+      $('svPlanList').onclick({ target: b }); return;
+    }
+    const b = e.target.closest('.sv-pc,.sa-row'); if (!b) return;
+    $('rwDlg').classList.remove('on'); $('svPList').onclick({ target: { closest: () => b } });
+  };
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-rowall]'); if (!b) return;
+    const a = b.dataset.rowall;
+    if (a === 'plan') rwOpen('plan', 'has'); else if (a === 'plan-add') rwOpen('plan', 'none'); else if (a === 'parts') rwOpen('parts', 'all');
+  });
+  let svRsz = 0;
+  window.addEventListener('resize', () => { clearTimeout(svRsz); svRsz = setTimeout(() => { if (!$('sup').classList.contains('hide')) { try { svPlanRender(); svRenderParts(); } catch (er) {} } }, 200); });
+
   // ---------- init ----------
   applyModel(); renderStats(); resetPiece();
   if (sessOk()) { applyUser(); loadSys(); if (sess.mode === 'sup' || sess.mode === 'pln') showSup(); else { showPicker(false); flushAux(); } } else showLogin();
@@ -3868,7 +4625,7 @@
     if (touch) {
       // แท็บเล็ต: วางหน้าจอเท่าโน๊ตบุ๊ค แล้วให้เบราว์เซอร์ย่อพอดีจอ
       const d = devW(), land = window.matchMedia ? matchMedia('(orientation: landscape)').matches : innerWidth > innerHeight;
-      const base = Math.max(d, land ? 1280 : 900), w = Math.round(base / z);
+      const base = d, w = Math.round(base / z);   // v24 responsive: ใช้ความกว้างจริงของจอ (เลย์เอาต์ปรับตามขนาดเอง)
       vp.setAttribute('content', w === d ? 'width=device-width, initial-scale=1, viewport-fit=cover' : 'width=' + w + ', viewport-fit=cover');
     } else {
       document.documentElement.style.zoom = z === 1 ? '' : z;
